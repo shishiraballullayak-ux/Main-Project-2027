@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+/frontend/android/app/google-services.json
+/frontend/oracleJdk-27/
 
 # Node.js
 node_modules/

@@ -1,0 +1,81 @@
+const mongoose = require('mongoose');
+
+const customerSchema = new mongoose.Schema(
+  {
+    firebaseUid: {
+      type: String,
+      required: true,
+      immutable: true,
+      trim: true,
+    },
+    accountNumber: {
+      type: String,
+      required: true,
+      immutable: true,
+      match: /^AGR-CUS-[A-Z0-9]{6}$/,
+    },
+    phoneNumber: {
+      type: String,
+      required: true,
+      trim: true,
+      match: /^\+91[6-9]\d{9}$/,
+    },
+    name: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    profileImage: {
+      type: String,
+      default: '',
+    },
+    address: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: '',
+    },
+    state: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    district: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+      default: '',
+    },
+    location: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: '',
+    },
+    role: {
+      type: String,
+      enum: ['customer'],
+      default: 'customer',
+      immutable: true,
+    },
+    isVerified: {
+      type: Boolean,
+      default: true,
+    },
+    accountStatus: {
+      type: String,
+      enum: ['active', 'suspended'],
+      default: 'active',
+    },
+  },
+  { timestamps: true },
+);
+
+customerSchema.index({ firebaseUid: 1 }, { unique: true });
+customerSchema.index({ accountNumber: 1 }, { unique: true });
+customerSchema.index({ phoneNumber: 1 }, { unique: true });
+
+module.exports =
+  mongoose.models.Customer || mongoose.model('Customer', customerSchema);
