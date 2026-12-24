@@ -95,10 +95,12 @@ class CustomerAuthService {
 
   Future<CustomerSession> saveCustomerProfile({
     required String name,
+    required String email,
     required String address,
     required String state,
     required String district,
     required String location,
+    required String pinCode,
     String? profileImage,
   }) async {
     final user = _requireCurrentUser();
@@ -114,10 +116,12 @@ class CustomerAuthService {
       return await _apiClient.updateProfile(
         idToken: token,
         name: name,
+        email: email,
         address: address,
         state: state,
         district: district,
         location: location,
+        pinCode: pinCode,
         profileImage: profileImage,
       );
     } on CustomerApiException catch (error) {
@@ -127,10 +131,12 @@ class CustomerAuthService {
       return _apiClient.updateProfile(
         idToken: refreshedToken,
         name: name,
+        email: email,
         address: address,
         state: state,
         district: district,
         location: location,
+        pinCode: pinCode,
         profileImage: profileImage,
       );
     }

@@ -5,7 +5,6 @@ const customerSchema = new mongoose.Schema(
     firebaseUid: {
       type: String,
       required: true,
-      immutable: true,
       trim: true,
     },
     accountNumber: {
@@ -24,6 +23,13 @@ const customerSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 100,
+      default: '',
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 254,
       default: '',
     },
     profileImage: {
@@ -53,6 +59,16 @@ const customerSchema = new mongoose.Schema(
       trim: true,
       maxlength: 150,
       default: '',
+    },
+    pinCode: {
+      type: String,
+      trim: true,
+      match: /^\d{6}$/,
+      default: '',
+    },
+    profileComplete: {
+      type: Boolean,
+      default: false,
     },
     role: {
       type: String,

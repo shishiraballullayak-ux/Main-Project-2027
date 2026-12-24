@@ -73,12 +73,22 @@ class CustomerProfileScreen extends StatelessWidget {
                     label: 'Mobile number',
                     value: account.phoneNumber,
                   ),
-                  _ProfileDetail(label: 'Address', value: account.address),
-                  _ProfileDetail(label: 'Location', value: account.location),
+                  _ProfileDetail(
+                    label: 'Email address',
+                    value: account.email.isEmpty
+                        ? 'Not provided'
+                        : account.email,
+                  ),
+                  _ProfileDetail(label: 'Address line', value: account.address),
+                  _ProfileDetail(
+                    label: 'City / Town / Panchayat',
+                    value: account.location,
+                  ),
                   _ProfileDetail(
                     label: 'District and state',
                     value: '${account.district}, ${account.state}',
                   ),
+                  _ProfileDetail(label: 'PIN code', value: account.pinCode),
                   const SizedBox(height: 24),
                   OutlinedButton.icon(
                     onPressed: () async {

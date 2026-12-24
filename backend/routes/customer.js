@@ -8,6 +8,7 @@ const {
   findOrCreateCustomer,
   isProfileComplete,
   normalizeVerifiedPhoneNumber,
+  validateCustomerProfileInput,
 } = require('../services/customerAccountService');
 
 const router = express.Router();
@@ -19,11 +20,14 @@ function serializeCustomer(customer) {
     accountNumber: customer.accountNumber,
     phoneNumber: customer.phoneNumber,
     name: customer.name,
+    email: customer.email,
     profileImage: customer.profileImage,
     address: customer.address,
     state: customer.state,
     district: customer.district,
     location: customer.location,
+    pinCode: customer.pinCode,
+    profileComplete: isProfileComplete(customer),
     role: customer.role,
     isVerified: customer.isVerified,
     accountStatus: customer.accountStatus,
@@ -32,27 +36,12 @@ function serializeCustomer(customer) {
   };
 }
 
-function customerResponse(customer) {
+function customerResponse(customer, isNewCustomer = false) {
   return {
     customer: serializeCustomer(customer),
     needsProfileSetup: !isProfileComplete(customer),
+    isNewCustomer,
   };
-}
-
-function profileText(body, field, maxLength) {
-  const value = body[field];
-  if (typeof value !== 'string') {
-    throw new ApiError(400, 'invalid_profile', `${field} is required.`);
-  }
-  const trimmed = value.trim();
-  if (!trimmed || trimmed.length > maxLength) {
-    throw new ApiError(
-      400,
-      'invalid_profile',
-      `${field} must be between 1 and ${maxLength} characters.`,
-    );
-  }
-  return trimmed;
 }
 
 function profileImageUrl(value) {
@@ -84,7 +73,7 @@ router.post('/session', requireFirebaseCustomer, async (req, res) => {
   const phoneNumber = normalizeVerifiedPhoneNumber(
     req.firebaseCustomer.phoneNumber,
   );
-  const customer = await findOrCreateCustomer({
+  const { customer, isNewCustomer } = await findOrCreateCustomer({
     firebaseUid: req.firebaseCustomer.uid,
     phoneNumber,
   });
@@ -94,7 +83,7 @@ router.post('/session', requireFirebaseCustomer, async (req, res) => {
       message: 'This customer account is suspended.',
     });
   }
-  return res.json(customerResponse(customer));
+  return res.json(customerResponse(customer, isNewCustomer));
 });
 
 router.get('/me', requireFirebaseCustomer, requireActiveCustomer, (req, res) => {
@@ -106,13 +95,8 @@ router.put(
   requireFirebaseCustomer,
   requireActiveCustomer,
   async (req, res) => {
-    const updates = {
-      name: profileText(req.body, 'name', 100),
-      address: profileText(req.body, 'address', 300),
-      state: profileText(req.body, 'state', 100),
-      district: profileText(req.body, 'district', 100),
-      location: profileText(req.body, 'location', 150),
-    };
+    const updates = validateCustomerProfileInput(req.body);
+    if (!updates.email) delete updates.email;
     const imageUrl = profileImageUrl(req.body.profileImage);
     if (imageUrl !== undefined) updates.profileImage = imageUrl;
 

@@ -54,18 +54,22 @@ class CustomerApiClient {
   Future<CustomerSession> updateProfile({
     required String idToken,
     required String name,
+    required String email,
     required String address,
     required String state,
     required String district,
     required String location,
+    required String pinCode,
     String? profileImage,
   }) async {
     final body = <String, dynamic>{
       'name': name,
+      'email': email,
       'address': address,
       'state': state,
       'district': district,
       'location': location,
+      'pinCode': pinCode,
     };
     if (profileImage != null) body['profileImage'] = profileImage;
 

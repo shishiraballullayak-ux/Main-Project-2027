@@ -4,7 +4,9 @@ const test = require('node:test');
 const {
   findOrCreateCustomer,
   generateAccountNumber,
+  isProfileComplete,
   normalizeVerifiedPhoneNumber,
+  validateCustomerProfileInput,
 } = require('../services/customerAccountService');
 
 const identity = {
@@ -47,16 +49,17 @@ test('retries account-number collisions before creating the customer', async () 
     },
   };
 
-  const customer = await findOrCreateCustomer({
+  const result = await findOrCreateCustomer({
     ...identity,
     CustomerModel,
     accountNumberFactory: () => generated.shift(),
   });
 
-  assert.equal(customer.accountNumber, 'AGR-CUS-BBBBBB');
+  assert.equal(result.customer.accountNumber, 'AGR-CUS-BBBBBB');
+  assert.equal(result.isNewCustomer, true);
   assert.equal(created.length, 2);
-  assert.equal(customer.role, 'customer');
-  assert.equal(customer.isVerified, true);
+  assert.equal(result.customer.role, 'customer');
+  assert.equal(result.customer.isVerified, true);
 });
 
 test('returns the existing account unchanged on repeat authentication', async () => {
@@ -70,13 +73,61 @@ test('returns the existing account unchanged on repeat authentication', async ()
     create: async () => assert.fail('must not create a duplicate account'),
   };
 
-  const customer = await findOrCreateCustomer({
+  const result = await findOrCreateCustomer({
     ...identity,
     CustomerModel,
     accountNumberFactory: () => assert.fail('must not generate a new number'),
   });
 
-  assert.equal(customer.accountNumber, 'AGR-CUS-7K29P4');
+  assert.equal(result.customer.accountNumber, 'AGR-CUS-7K29P4');
+  assert.equal(result.isNewCustomer, false);
+});
+
+test('relinks an existing profile only when its verified phone matches', async () => {
+  const existing = {
+    _id: 'customer-document-id',
+    firebaseUid: 'previous-firebase-user',
+    phoneNumber: identity.phoneNumber,
+    name: 'Existing customer',
+  };
+  let updatedFilter;
+  let updatedValues;
+  let updateOptions;
+  const CustomerModel = {
+    findOne: async (filter) => {
+      if (filter.firebaseUid === identity.firebaseUid) return null;
+      if (filter.phoneNumber === identity.phoneNumber) return existing;
+      return null;
+    },
+    findOneAndUpdate: async (filter, updates, options) => {
+      updatedFilter = filter;
+      updatedValues = updates;
+      updateOptions = options;
+      return { ...existing, firebaseUid: identity.firebaseUid };
+    },
+    create: async () => assert.fail('must reuse the existing phone profile'),
+  };
+
+  const result = await findOrCreateCustomer({
+    ...identity,
+    CustomerModel,
+  });
+
+  assert.deepEqual(updatedFilter, {
+    _id: existing._id,
+    firebaseUid: 'previous-firebase-user',
+    phoneNumber: identity.phoneNumber,
+  });
+  assert.deepEqual(updatedValues, {
+    $set: { firebaseUid: identity.firebaseUid },
+  });
+  assert.deepEqual(updateOptions, {
+    returnDocument: 'after',
+    runValidators: true,
+  });
+  assert.equal(result.customer.firebaseUid, identity.firebaseUid);
+  assert.equal(result.customer.name, 'Existing customer');
+  assert.equal(result.isNewCustomer, false);
 });
 
 test('rejects a phone number already owned by a different Firebase UID', async () => {
@@ -116,11 +167,84 @@ test('returns the account created by a concurrent sign-in with the same UID', as
     },
   };
 
-  const customer = await findOrCreateCustomer({
+  const result = await findOrCreateCustomer({
     ...identity,
     CustomerModel,
   });
 
-  assert.equal(customer, existing);
-  assert.equal(customer.accountNumber, 'AGR-CUS-7K29P4');
+  assert.equal(result.customer, existing);
+  assert.equal(result.isNewCustomer, false);
+  assert.equal(result.customer.accountNumber, 'AGR-CUS-7K29P4');
+});
+
+test('requires a valid profile including a six-digit PIN code', () => {
+  const profile = validateCustomerProfileInput({
+    name: '  Ananya Rao ',
+    email: '',
+    address: '  12 Lake Road ',
+    state: 'Kerala',
+    district: 'Ernakulam',
+    location: 'Kochi',
+    pinCode: '682001',
+    phoneNumber: '+910000000000',
+  });
+
+  assert.equal(profile.name, 'Ananya Rao');
+  assert.equal(profile.email, '');
+  assert.equal(profile.pinCode, '682001');
+  assert.equal(profile.profileComplete, true);
+  assert.throws(
+    () =>
+      validateCustomerProfileInput({
+        ...profile,
+        pinCode: '68x001',
+      }),
+    { code: 'invalid_pin_code' },
+  );
+  assert.equal('phoneNumber' in profile, false);
+});
+
+test('validates optional email only when provided', () => {
+  assert.equal(
+    validateCustomerProfileInput({
+      name: 'Ananya Rao',
+      address: '12 Lake Road',
+      state: 'Kerala',
+      district: 'Ernakulam',
+      location: 'Kochi',
+      pinCode: '682001',
+    }).email,
+    '',
+  );
+  assert.throws(
+    () =>
+      validateCustomerProfileInput({
+        name: 'Ananya Rao',
+        email: 'not-an-email',
+        address: '12 Lake Road',
+        state: 'Kerala',
+        district: 'Ernakulam',
+        location: 'Kochi',
+        pinCode: '682001',
+      }),
+    { code: 'invalid_email' },
+  );
+});
+
+test('profile completion requires the stored completion flag and all fields', () => {
+  const fields = {
+    name: 'Ananya Rao',
+    address: '12 Lake Road',
+    state: 'Kerala',
+    district: 'Ernakulam',
+    location: 'Kochi',
+    pinCode: '682001',
+  };
+
+  assert.equal(isProfileComplete({ ...fields, profileComplete: true }), true);
+  assert.equal(isProfileComplete({ ...fields, profileComplete: false }), false);
+  assert.equal(
+    isProfileComplete({ ...fields, profileComplete: true, pinCode: '' }),
+    false,
+  );
 });

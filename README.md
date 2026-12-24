@@ -19,5 +19,29 @@ Wage workers hiring application.
 4. In `backend/`, run `npm install` and then `npm run dev`. The API listens on port 3000 by default; `GET /health` checks it.
 5. In `frontend/`, run `flutter pub get` and then `flutter run`.
 
-## Deploy the API to Render
-Create a Web Service with `backend` as its root directory, `npm install` as the build command, and `npm start` as the start command. Set `MONGODB_URI` in the service's environment variables to your MongoDB Atlas connection string. Render provides the `PORT` value automatically.
+## Deploy to Render
+
+The root `render.yaml` deploys the Node.js API as a Web Service and the Flutter
+web app as a Static Site. Push this repository to GitHub, then in Render choose
+**New → Blueprint**, connect the repository, and deploy the Blueprint. Render
+will prompt for these environment variables; enter them in Render only, never
+commit them:
+
+- `MONGODB_URI`: the MongoDB Atlas connection string for the production database.
+- `FIREBASE_PROJECT_ID`: the Firebase project used by the app.
+- `FIREBASE_SERVICE_ACCOUNT_JSON`: the complete Firebase Admin service-account
+  JSON. Keep this credential private.
+
+Allow the API service's outbound IP addresses in MongoDB Atlas **Network
+Access**. Render supplies `PORT` to the backend. The Flutter site build uses
+Flutter 3.50.1 (Dart 3.14) and gets the HTTPS API URL from the API service
+automatically.
+
+After deployment, add the Flutter site's `onrender.com` hostname (and any
+custom domain) to Firebase **Authentication → Settings → Authorized domains**.
+Check the API at `https://<api-service>.onrender.com/health` and open the
+Flutter site's `onrender.com` URL to verify the app.
+
+The Blueprint uses Render's free Web Service plan for the API. Free API services
+spin down after inactivity and can take about a minute to wake up; switch the
+API service to a paid plan if continuous availability is required.

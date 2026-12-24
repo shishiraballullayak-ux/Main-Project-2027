@@ -7,6 +7,7 @@ import '../../core/models/customer_account.dart';
 import '../../core/services/customer_api_client.dart';
 import '../../features/customer/customer_home_screen.dart';
 import '../../features/customer/customer_profile_screen.dart';
+import '../../features/customer/get_started_screen.dart';
 import '../../features/customer/profile_setup_screen.dart';
 import '../../screens/role_selection_screen.dart';
 import '../../screens/splash_screen.dart';
@@ -31,6 +32,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
   Object? _authStreamError;
   bool _hasReceivedInitialAuthState = false;
   bool _showIntro = false;
+  bool _hasStartedProfileSetup = false;
   bool _isLoadingSession = false;
 
   @override
@@ -51,6 +53,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
       _session = null;
       _sessionError = null;
       _authStreamError = null;
+      _hasStartedProfileSetup = false;
       _isLoadingSession = user != null;
     });
     if (user != null) unawaited(_loadCustomerSession(user));
@@ -162,7 +165,10 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
   Future<void> _signOut() => _authService.signOut();
 
   void _updateCustomerSession(CustomerSession session) {
-    setState(() => _session = session);
+    setState(() {
+      _session = session;
+      _hasStartedProfileSetup = false;
+    });
   }
 
   void _openCustomerProfile(CustomerAccount account) {
@@ -238,6 +244,12 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
     final session = _session;
     if (session == null) return const _SessionLoadingScreen();
     if (session.needsProfileSetup) {
+      if (session.isNewCustomer && !_hasStartedProfileSetup) {
+        return GetStartedScreen(
+          account: session.customer,
+          onGetStarted: () => setState(() => _hasStartedProfileSetup = true),
+        );
+      }
       return ProfileSetupScreen(
         user: user,
         account: session.customer,

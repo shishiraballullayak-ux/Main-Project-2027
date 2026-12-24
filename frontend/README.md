@@ -93,6 +93,12 @@ flutter run --dart-define=API_BASE_URL=https://your-api.example.com
 
 The emulator's local HTTP allowance is limited to Android debug builds.
 
+Customer address suggestions load from the India Local Government Directory
+(LGD) hierarchy API, sourced from the Ministry of Panchayati Raj and licensed
+under GODL-India. State and district lists are loaded dynamically; district
+sub-district and block names are suggestions, and customers can enter their
+city, town, village, or panchayat manually when it is not listed.
+
 ## Customer account flow
 
 Firebase verifies the phone number and restores its persisted session.

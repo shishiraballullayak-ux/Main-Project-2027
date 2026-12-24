@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:agri_hire/features/authentication/customer_login_screen.dart';
+import 'package:agri_hire/features/customer/get_started_screen.dart';
+import 'package:agri_hire/core/models/customer_account.dart';
 import 'package:agri_hire/screens/role_auth_screens.dart';
 import 'package:agri_hire/screens/role_selection_screen.dart';
 import 'package:agri_hire/screens/splash_screen.dart';
@@ -12,6 +14,43 @@ void main() {
 
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('new customers can continue from Get Started', (
+    WidgetTester tester,
+  ) async {
+    var started = false;
+    const account = CustomerAccount(
+      id: 'customer-id',
+      firebaseUid: 'firebase-uid',
+      accountNumber: 'AGR-CUS-AAAAAA',
+      phoneNumber: '+919876543210',
+      name: '',
+      email: '',
+      profileImage: '',
+      address: '',
+      state: '',
+      district: '',
+      location: '',
+      pinCode: '',
+      profileComplete: false,
+      role: 'customer',
+      isVerified: true,
+      accountStatus: 'active',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: GetStartedScreen(
+          account: account,
+          onGetStarted: () => started = true,
+        ),
+      ),
+    );
+
+    expect(find.text('Get Started'), findsOneWidget);
+    await tester.tap(find.text('Get Started'));
+    expect(started, isTrue);
   });
 
   testWidgets('offers separate customer and worker roles', (

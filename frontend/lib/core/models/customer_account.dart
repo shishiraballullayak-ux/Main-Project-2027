@@ -5,11 +5,14 @@ class CustomerAccount {
     required this.accountNumber,
     required this.phoneNumber,
     required this.name,
+    required this.email,
     required this.profileImage,
     required this.address,
     required this.state,
     required this.district,
     required this.location,
+    required this.pinCode,
+    required this.profileComplete,
     required this.role,
     required this.isVerified,
     required this.accountStatus,
@@ -20,11 +23,14 @@ class CustomerAccount {
   final String accountNumber;
   final String phoneNumber;
   final String name;
+  final String email;
   final String profileImage;
   final String address;
   final String state;
   final String district;
   final String location;
+  final String pinCode;
+  final bool profileComplete;
   final String role;
   final bool isVerified;
   final String accountStatus;
@@ -36,11 +42,14 @@ class CustomerAccount {
       accountNumber: _stringValue(json, 'accountNumber'),
       phoneNumber: _stringValue(json, 'phoneNumber'),
       name: _stringValue(json, 'name'),
+      email: _stringValue(json, 'email'),
       profileImage: _stringValue(json, 'profileImage'),
       address: _stringValue(json, 'address'),
       state: _stringValue(json, 'state'),
       district: _stringValue(json, 'district'),
       location: _stringValue(json, 'location'),
+      pinCode: _stringValue(json, 'pinCode'),
+      profileComplete: json['profileComplete'] == true,
       role: _stringValue(json, 'role'),
       isVerified: json['isVerified'] == true,
       accountStatus: _stringValue(json, 'accountStatus'),
@@ -57,10 +66,12 @@ class CustomerSession {
   const CustomerSession({
     required this.customer,
     required this.needsProfileSetup,
+    required this.isNewCustomer,
   });
 
   final CustomerAccount customer;
   final bool needsProfileSetup;
+  final bool isNewCustomer;
 
   factory CustomerSession.fromJson(Map<String, dynamic> json) {
     final customerJson = json['customer'];
@@ -70,6 +81,7 @@ class CustomerSession {
     return CustomerSession(
       customer: CustomerAccount.fromJson(customerJson),
       needsProfileSetup: json['needsProfileSetup'] == true,
+      isNewCustomer: json['isNewCustomer'] == true,
     );
   }
 }
