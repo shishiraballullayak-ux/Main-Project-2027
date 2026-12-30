@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:agri_hire/core/l10n/app_language.dart';
 import 'package:agri_hire/features/authentication/customer_login_screen.dart';
 import 'package:agri_hire/features/customer/get_started_screen.dart';
 import 'package:agri_hire/core/models/customer_account.dart';
@@ -41,6 +42,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: GetStartedScreen(
           account: account,
           onGetStarted: () => started = true,

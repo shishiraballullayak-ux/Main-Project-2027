@@ -82,6 +82,19 @@ class CustomerApiClient {
     return CustomerSession.fromJson(response);
   }
 
+  Future<CustomerSession> updateLanguage({
+    required String idToken,
+    required String language,
+  }) async {
+    final response = await _request(
+      method: 'PUT',
+      path: '/api/customer/language',
+      idToken: idToken,
+      body: {'language': language},
+    );
+    return CustomerSession.fromJson(response);
+  }
+
   Future<Map<String, dynamic>> _request({
     required String method,
     required String path,

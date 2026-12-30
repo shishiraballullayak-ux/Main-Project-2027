@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/models/customer_account.dart';
 
 const _forestGreen = Color(0xFF245C35);
@@ -45,17 +46,18 @@ class GetStartedScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 26),
                   Text(
-                    'Welcome to AgriHire${account.name.isEmpty ? '' : ', ${account.name}'}',
+                    account.name.isEmpty
+                        ? context.l10n.welcome
+                        : context.l10n.welcomeName(account.name),
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: const Color(0xFF18251B),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
-                    'Let’s set up your customer profile so local workers can '
-                    'connect with you.',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.setupIntro,
+                    style: const TextStyle(
                       color: _secondaryText,
                       fontSize: 15,
                       height: 1.5,
@@ -73,9 +75,9 @@ class GetStartedScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text(
-                        'Get Started',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.getStarted,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),

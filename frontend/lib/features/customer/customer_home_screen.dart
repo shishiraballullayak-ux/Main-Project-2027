@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/models/customer_account.dart';
 import 'customer_drawer.dart';
 import 'profile_avatar.dart';
@@ -14,31 +15,34 @@ class CustomerHomeScreen extends StatelessWidget {
     required this.account,
     required this.onProfileTap,
     required this.onLogout,
+    required this.onLanguageSelected,
     super.key,
   });
 
   final CustomerAccount account;
   final VoidCallback onProfileTap;
   final Future<void> Function() onLogout;
-
-  static const _services = <({String name, IconData icon})>[
-    (name: 'Coconut plucking', icon: Icons.park_rounded),
-    (name: 'Grass cutting', icon: Icons.grass_rounded),
-    (name: 'Farming', icon: Icons.agriculture_rounded),
-    (name: 'Harvesting', icon: Icons.spa_rounded),
-    (name: 'Weeding & planting', icon: Icons.yard_rounded),
-    (name: 'Other services', icon: Icons.more_horiz_rounded),
-  ];
+  final Future<void> Function(String code) onLanguageSelected;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final greetingName = account.name.trim().split(' ').first;
+    final services = <({String name, IconData icon})>[
+      (name: l10n.serviceCoconut, icon: Icons.park_rounded),
+      (name: l10n.serviceGrass, icon: Icons.grass_rounded),
+      (name: l10n.serviceFarming, icon: Icons.agriculture_rounded),
+      (name: l10n.serviceHarvesting, icon: Icons.spa_rounded),
+      (name: l10n.serviceWeeding, icon: Icons.yard_rounded),
+      (name: l10n.serviceOther, icon: Icons.more_horiz_rounded),
+    ];
     return Scaffold(
       backgroundColor: _pageBackground,
       drawer: CustomerDrawer(
         account: account,
         onProfileTap: onProfileTap,
         onLogout: onLogout,
+        onLanguageSelected: onLanguageSelected,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -54,7 +58,7 @@ class CustomerHomeScreen extends StatelessWidget {
                       Builder(
                         builder: (context) => IconButton(
                           onPressed: Scaffold.of(context).openDrawer,
-                          tooltip: 'Open menu',
+                          tooltip: l10n.openMenu,
                           icon: const Icon(
                             Icons.menu_rounded,
                             color: _forestGreen,
@@ -75,7 +79,7 @@ class CustomerHomeScreen extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: onProfileTap,
-                        tooltip: 'Customer profile',
+                        tooltip: l10n.customerProfileTooltip,
                         icon: ProfileAvatar(
                           image: account.profileImage,
                           size: 44,
@@ -85,35 +89,35 @@ class CustomerHomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Hello${greetingName.isEmpty ? '' : ', $greetingName'}',
+                    greetingName.isEmpty
+                        ? l10n.hello
+                        : l10n.helloName(greetingName),
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       color: const Color(0xFF18251B),
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -0.7,
                     ),
                   ),
                   const SizedBox(height: 5),
-                  const Text(
-                    'What would you like a hand with today?',
-                    style: TextStyle(color: _secondaryText, fontSize: 14),
+                  Text(
+                    l10n.homeQuestion,
+                    style: const TextStyle(color: _secondaryText, fontSize: 14),
                   ),
                   const SizedBox(height: 22),
                   _AccountNumberCard(accountNumber: account.accountNumber),
                   const SizedBox(height: 26),
-                  const Text(
-                    'Explore services',
-                    style: TextStyle(
+                  Text(
+                    l10n.exploreServices,
+                    style: const TextStyle(
                       color: Color(0xFF18251B),
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
                     ),
                   ),
                   const SizedBox(height: 13),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _services.length,
+                    itemCount: services.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
@@ -122,7 +126,7 @@ class CustomerHomeScreen extends StatelessWidget {
                           childAspectRatio: 1.48,
                         ),
                     itemBuilder: (context, index) {
-                      final service = _services[index];
+                      final service = services[index];
                       return _ServiceTile(
                         name: service.name,
                         icon: service.icon,
@@ -131,10 +135,10 @@ class CustomerHomeScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Your farm, your pace. Find trusted local help when you need it.',
+                  Text(
+                    l10n.homeTagline,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: _secondaryText,
                       fontSize: 12,
                       height: 1.45,
@@ -187,17 +191,17 @@ class _AccountNumberCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'YOUR AGRIHIRE ACCOUNT',
+                  context.l10n.yourAccount,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.78),
-                    fontSize: 9,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   accountNumber,
+                  textDirection: TextDirection.ltr,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17,

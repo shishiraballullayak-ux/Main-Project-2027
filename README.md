@@ -15,11 +15,27 @@ Wage workers hiring application.
 ## Customer app
 
 The home screen has a top-left menu with My Profile, Book Worker, My Booking,
-Booking History, Payment and Transaction, Settings, and Logout. Only My Profile
-and Logout are implemented so far; the others show a "coming soon" screen.
+Booking History, Payment and Transaction, Settings, and Logout. Book Worker,
+My Booking, Booking History, and Payment and Transaction show a "coming soon"
+screen for now. Settings opens a sub-menu with Language, Help & Support, Terms
+and Conditions, Privacy Policy, and About AgriHire. Support contact details are
+placeholders, and the Terms, Privacy Policy and About text are drafts that need
+legal review.
 
 Profile photos are resized in the app (maximum 700 KB) and stored in MongoDB
 with the customer record, so Firebase Storage is not required.
+
+## Languages
+
+After login, customers can use English, Hindi, Kannada, Malayalam, Tamil,
+Telugu, Marathi, Bengali, Gujarati, Punjabi, Odia, Urdu, or Assamese. The choice
+is saved on the customer's account. Screens before login are in English, as are
+district, city and village names. Have native speakers review the translations.
+
+All text is in `frontend/lib/l10n/app_<code>.arb`. Add new text to
+`app_en.arb` and every other ARB file, then run `flutter gen-l10n` in
+`frontend/`. To add a language, also list it in
+`frontend/lib/core/l10n/app_language.dart` and in `backend/models/Customer.js`.
 
 ## Location data
 

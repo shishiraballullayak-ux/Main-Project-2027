@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/api_error_message.dart';
+import '../../core/l10n/app_language.dart';
 import '../../core/models/customer_account.dart';
 import '../../core/models/profile_image.dart';
 import '../../core/services/customer_api_client.dart';
@@ -65,9 +67,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   bool _isSaving = false;
   int _districtRequestId = 0;
   int _localityRequestId = 0;
-  String? _stateError;
-  String? _districtError;
-  String? _localityError;
+  bool _stateLoadFailed = false;
+  bool _districtLoadFailed = false;
+  bool _localityLoadFailed = false;
   String? _errorMessage;
 
   @override
@@ -97,7 +99,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Future<void> _loadStates() async {
     setState(() {
       _isLoadingStates = true;
-      _stateError = null;
+      _stateLoadFailed = false;
     });
     try {
       final states = await _locationDirectory.fetchStates();
@@ -113,10 +115,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       if (savedState.isNotEmpty) {
         await _selectState(savedState.first, restoreSavedDistrict: true);
       }
-    } on IndianLocationException catch (error) {
+    } on IndianLocationException {
       if (!mounted) return;
       setState(() {
-        _stateError = error.message;
+        _stateLoadFailed = true;
         _isLoadingStates = false;
       });
     }
@@ -133,8 +135,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _selectedDistrict = null;
       _districts = const [];
       _localityOptions = const [];
-      _districtError = null;
-      _localityError = null;
+      _districtLoadFailed = false;
+      _localityLoadFailed = false;
       _isLoadingDistricts = true;
       _isLoadingLocalities = false;
       if (!restoreSavedDistrict) _locationController.clear();
@@ -158,10 +160,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           );
         }
       }
-    } on IndianLocationException catch (error) {
+    } on IndianLocationException {
       if (!mounted || requestId != _districtRequestId) return;
       setState(() {
-        _districtError = error.message;
+        _districtLoadFailed = true;
         _isLoadingDistricts = false;
       });
     }
@@ -175,7 +177,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     setState(() {
       _selectedDistrict = district;
       _localityOptions = const [];
-      _localityError = null;
+      _localityLoadFailed = false;
       _isLoadingLocalities = true;
       if (!restoreSavedLocation) _locationController.clear();
     });
@@ -189,26 +191,32 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         _localityOptions = localities;
         _isLoadingLocalities = false;
       });
-    } on IndianLocationException catch (error) {
+    } on IndianLocationException {
       if (!mounted || requestId != _localityRequestId) return;
       setState(() {
-        _localityError = error.message;
+        _localityLoadFailed = true;
         _isLoadingLocalities = false;
       });
     }
   }
 
+  String _stateLabel(IndianLocationOption state) {
+    final translated = context.l10n.stateName('s${state.code}');
+    return translated.isEmpty ? state.name : translated;
+  }
+
   Future<void> _pickState() async {
     final selected = await _showLocationPicker(
-      title: 'Select state or union territory',
+      title: context.l10n.selectState,
       options: _states,
+      labelOf: _stateLabel,
     );
     if (selected != null && mounted) await _selectState(selected);
   }
 
   Future<void> _pickDistrict() async {
     final selected = await _showLocationPicker(
-      title: 'Select district',
+      title: context.l10n.selectDistrict,
       options: _districts,
     );
     if (selected != null && mounted) await _selectDistrict(selected);
@@ -216,7 +224,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   Future<void> _pickLocality() async {
     final selected = await _showLocationPicker(
-      title: 'Select city, town or village',
+      title: context.l10n.selectLocality,
       options: _localityOptions,
       allowCustom: true,
     );
@@ -228,6 +236,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   Future<IndianLocationOption?> _showLocationPicker({
     required String title,
     required List<IndianLocationOption> options,
+    String Function(IndianLocationOption)? labelOf,
     bool allowCustom = false,
   }) {
     return showModalBottomSheet<IndianLocationOption>(
@@ -237,6 +246,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       builder: (context) => _SearchableLocationPicker(
         title: title,
         options: options,
+        labelOf: labelOf ?? (option) => option.name,
         allowCustom: allowCustom,
       ),
     );
@@ -257,8 +267,8 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       if (dataUrl == null || imageBytes.lengthInBytes > maxProfileImageBytes) {
         setState(() {
           _errorMessage = dataUrl == null
-              ? 'Choose a JPG, PNG, or WebP image.'
-              : 'This photo is too large. Choose a smaller one.';
+              ? context.l10n.photoTypeError
+              : context.l10n.photoTooLarge;
         });
         return;
       }
@@ -270,8 +280,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     } on PlatformException {
       if (!mounted) return;
       setState(() {
-        _errorMessage =
-            'Photo access is unavailable. You can continue without a photo.';
+        _errorMessage = context.l10n.photoAccessUnavailable;
       });
     }
   }
@@ -308,8 +317,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       if (!mounted) return;
       if (session.needsProfileSetup) {
         setState(() {
-          _errorMessage =
-              'Please complete each required field before continuing.';
+          _errorMessage = context.l10n.completeRequired;
           _isSaving = false;
         });
         return;
@@ -323,23 +331,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         _removeSavedImage = false;
       });
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Profile saved.')));
+          .showSnackBar(SnackBar(content: Text(context.l10n.profileSaved)));
     } on CustomerApiException catch (error) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = error.message;
+        _errorMessage = apiErrorMessage(context.l10n, error);
         _isSaving = false;
       });
     } on FirebaseException {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Your sign-in could not be refreshed. Check your connection and retry.';
+        _errorMessage = context.l10n.signInRefreshFailed;
         _isSaving = false;
       });
-    } on FormatException catch (error) {
+    } on FormatException {
       if (!mounted) return;
       setState(() {
-        _errorMessage = error.message;
+        _errorMessage = context.l10n.errorInvalidResponse;
         _isSaving = false;
       });
     }
@@ -347,9 +355,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   String? _requiredField(String? value, String label, int maxLength) {
     final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return '$label is required.';
+    if (trimmed.isEmpty) return context.l10n.requiredField(label);
     if (trimmed.length > maxLength) {
-      return '$label must be $maxLength characters or fewer.';
+      return context.l10n.maxLengthField(label, maxLength);
     }
     return null;
   }
@@ -359,14 +367,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     if (email.isEmpty) return null;
     if (email.length > 254 ||
         !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
-      return 'Enter a valid email address.';
+      return context.l10n.invalidEmail;
     }
     return null;
   }
 
   String? _validatePinCode(String? value) {
     if (value == null || !RegExp(r'^\d{6}$').hasMatch(value)) {
-      return 'PIN code must contain exactly 6 digits.';
+      return context.l10n.invalidPin;
     }
     return null;
   }
@@ -380,10 +388,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     required FormFieldValidator<String> validator,
     required VoidCallback onTap,
     IconData icon = Icons.map_outlined,
+    String? text,
   }) {
     return TextFormField(
       key: ValueKey('$keyPrefix-${value?.code ?? 'empty'}'),
-      initialValue: value?.name ?? '',
+      initialValue: text ?? value?.name ?? '',
       readOnly: true,
       enabled: enabled,
       validator: validator,
@@ -410,14 +419,18 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final verifiedPhone = widget.user.phoneNumber ?? widget.account.phoneNumber;
     final location = _locationController.text;
+    final selectedState = _selectedState;
 
     return Scaffold(
       backgroundColor: _pageBackground,
       appBar: AppBar(
         backgroundColor: _pageBackground,
-        title: Text(widget.isEditing ? 'My profile' : 'Personal details'),
+        title: Text(
+          widget.isEditing ? l10n.myProfileTitle : l10n.personalDetails,
+        ),
         automaticallyImplyLeading: widget.isEditing,
       ),
       body: SafeArea(
@@ -436,10 +449,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      widget.isEditing
-                          ? 'Your saved details. Edit any field and tap Save.'
-                          : 'Add your contact and address details to finish '
-                                'setting up your customer account.',
+                      widget.isEditing ? l10n.editHint : l10n.setupHint,
                       style: const TextStyle(
                         color: _secondaryText,
                         fontSize: 14,
@@ -456,7 +466,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                             bottom: 0,
                             child: IconButton.filled(
                               onPressed: _isSaving ? null : _pickProfilePhoto,
-                              tooltip: 'Choose profile photo',
+                              tooltip: l10n.choosePhoto,
                               style: IconButton.styleFrom(
                                 backgroundColor: _forestGreen,
                                 foregroundColor: Colors.white,
@@ -472,41 +482,48 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 7),
-                    const Text(
-                      'Profile photo (optional)',
+                    Text(
+                      l10n.photoOptional,
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: _secondaryText, fontSize: 12),
+                      style: const TextStyle(
+                        color: _secondaryText,
+                        fontSize: 12,
+                      ),
                     ),
                     if (_displayedImage.isNotEmpty)
                       Center(
                         child: TextButton.icon(
                           onPressed: _isSaving ? null : _removePhoto,
                           icon: const Icon(Icons.delete_outline_rounded),
-                          label: const Text('Remove photo'),
+                          label: Text(l10n.removePhoto),
                           style: TextButton.styleFrom(
                             foregroundColor: const Color(0xFFB3261E),
                           ),
                         ),
                       )
                     else if (_removeSavedImage)
-                      const Text(
-                        'Your photo will be deleted when you tap Save.',
+                      Text(
+                        l10n.photoWillBeDeleted,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: _secondaryText, fontSize: 12),
+                        style: const TextStyle(
+                          color: _secondaryText,
+                          fontSize: 12,
+                        ),
                       ),
                     const SizedBox(height: 20),
                     _ProfileField(
                       key: const ValueKey('name-field'),
                       controller: _nameController,
-                      label: 'Full name',
+                      label: l10n.fullName,
                       icon: Icons.person_outline_rounded,
-                      validator: (value) => _requiredField(value, 'Name', 100),
+                      validator: (value) =>
+                          _requiredField(value, l10n.nameField, 100),
                       textCapitalization: TextCapitalization.words,
                     ),
                     const SizedBox(height: 13),
                     _ProfileField(
                       controller: _emailController,
-                      label: 'Email address (optional)',
+                      label: l10n.emailOptional,
                       icon: Icons.email_outlined,
                       validator: _validateEmail,
                       keyboardType: TextInputType.emailAddress,
@@ -514,7 +531,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     const SizedBox(height: 13),
                     InputDecorator(
                       decoration: InputDecoration(
-                        labelText: 'Verified mobile number',
+                        labelText: l10n.verifiedMobile,
                         prefixIcon: const Icon(
                           Icons.verified_user_outlined,
                           color: _forestGreen,
@@ -528,8 +545,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ),
                       child: Text(
                         verifiedPhone.isEmpty
-                            ? 'Verified number unavailable'
+                            ? l10n.verifiedUnavailable
                             : verifiedPhone,
+                        textDirection: verifiedPhone.isEmpty
+                            ? null
+                            : TextDirection.ltr,
                         style: const TextStyle(
                           color: Color(0xFF18251B),
                           fontWeight: FontWeight.w600,
@@ -538,25 +558,29 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ),
                     const SizedBox(height: 13),
                     _buildLocationSelector(
-                      label: 'State / Union Territory',
+                      label: l10n.stateLabel,
                       keyPrefix: 'state',
-                      value: _selectedState,
+                      value: selectedState,
+                      text: selectedState == null
+                          ? null
+                          : _stateLabel(selectedState),
                       enabled: !_isLoadingStates && _states.isNotEmpty,
                       isLoading: _isLoadingStates,
-                      validator: (_) =>
-                          _selectedState == null ? 'State is required.' : null,
+                      validator: (_) => _selectedState == null
+                          ? l10n.requiredField(l10n.stateField)
+                          : null,
                       onTap: _pickState,
                     ),
-                    if (_stateError != null) ...[
+                    if (_stateLoadFailed) ...[
                       const SizedBox(height: 6),
                       _LocationDataError(
-                        message: _stateError!,
+                        message: l10n.locationLoadError,
                         onRetry: _loadStates,
                       ),
                     ],
                     const SizedBox(height: 13),
                     _buildLocationSelector(
-                      label: 'District',
+                      label: l10n.districtLabel,
                       keyPrefix: 'district',
                       value: _selectedDistrict,
                       enabled:
@@ -566,14 +590,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       isLoading: _isLoadingDistricts,
                       icon: Icons.location_city_outlined,
                       validator: (_) => _selectedDistrict == null
-                          ? 'District is required.'
+                          ? l10n.requiredField(l10n.districtLabel)
                           : null,
                       onTap: _pickDistrict,
                     ),
-                    if (_districtError != null) ...[
+                    if (_districtLoadFailed) ...[
                       const SizedBox(height: 6),
                       _LocationDataError(
-                        message: _districtError!,
+                        message: l10n.locationLoadError,
                         onRetry: _selectedState == null
                             ? null
                             : () => _selectState(_selectedState!),
@@ -581,7 +605,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ],
                     const SizedBox(height: 13),
                     _buildLocationSelector(
-                      label: 'City / Town / Village',
+                      label: l10n.localityLabel,
                       keyPrefix: 'locality',
                       value: location.isEmpty
                           ? null
@@ -595,15 +619,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       icon: Icons.place_outlined,
                       validator: (_) => _requiredField(
                         _locationController.text,
-                        'City / Town / Village',
+                        l10n.localityLabel,
                         150,
                       ),
                       onTap: _pickLocality,
                     ),
-                    if (_localityError != null) ...[
+                    if (_localityLoadFailed) ...[
                       const SizedBox(height: 6),
                       _LocationDataError(
-                        message: _localityError!,
+                        message: l10n.locationLoadError,
                         onRetry: _selectedDistrict == null
                             ? null
                             : () => _selectDistrict(
@@ -613,10 +637,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ),
                     ],
                     const SizedBox(height: 5),
-                    const Text(
-                      'Location list: Government of India Local Government '
-                      'Directory (LGD).',
-                      style: TextStyle(
+                    Text(
+                      l10n.locationSource,
+                      style: const TextStyle(
                         color: _secondaryText,
                         fontSize: 11,
                         height: 1.4,
@@ -626,10 +649,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     _ProfileField(
                       key: const ValueKey('address-line-field'),
                       controller: _addressController,
-                      label: 'Address (exact location)',
+                      label: l10n.addressLabel,
                       icon: Icons.home_outlined,
                       validator: (value) =>
-                          _requiredField(value, 'Address', 300),
+                          _requiredField(value, l10n.addressField, 300),
                       maxLines: 3,
                       textCapitalization: TextCapitalization.sentences,
                     ),
@@ -637,7 +660,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     _ProfileField(
                       key: const ValueKey('pin-code-field'),
                       controller: _pinCodeController,
-                      label: 'PIN code',
+                      label: l10n.pinCode,
                       icon: Icons.markunread_mailbox_outlined,
                       validator: _validatePinCode,
                       keyboardType: TextInputType.number,
@@ -672,7 +695,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                 ),
                               )
                             : Text(
-                                widget.isEditing ? 'Save' : 'Save and continue',
+                                widget.isEditing
+                                    ? l10n.save
+                                    : l10n.saveAndContinue,
                                 style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
@@ -695,11 +720,13 @@ class _SearchableLocationPicker extends StatefulWidget {
   const _SearchableLocationPicker({
     required this.title,
     required this.options,
+    required this.labelOf,
     required this.allowCustom,
   });
 
   final String title;
   final List<IndianLocationOption> options;
+  final String Function(IndianLocationOption) labelOf;
   final bool allowCustom;
 
   @override
@@ -718,10 +745,16 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final typed = _searchController.text.trim();
     final query = typed.toLowerCase();
+    // Search matches both the translated label and the English name.
     final filtered = widget.options
-        .where((option) => option.name.toLowerCase().contains(query))
+        .where(
+          (option) =>
+              option.name.toLowerCase().contains(query) ||
+              widget.labelOf(option).toLowerCase().contains(query),
+        )
         .toList();
     final offerTyped =
         widget.allowCustom &&
@@ -754,7 +787,7 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Search',
+                  hintText: l10n.search,
                   prefixIcon: const Icon(Icons.search_rounded),
                   filled: true,
                   fillColor: const Color(0xFFF7F9F4),
@@ -768,23 +801,29 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
               if (offerTyped)
                 ListTile(
                   leading: const Icon(Icons.edit_location_alt_outlined),
-                  title: Text('Use "$typed"'),
-                  subtitle: const Text('Not in the list? Enter it yourself.'),
+                  title: Text(l10n.useTyped(typed)),
+                  subtitle: Text(l10n.notInList),
                   onTap: () =>
                       Navigator.of(context)
                           .pop(IndianLocationOption(code: typed, name: typed)),
                 ),
               Expanded(
                 child: filtered.isEmpty
-                    ? const Center(child: Text('No matches found.'))
+                    ? Center(child: Text(l10n.noMatches))
                     : ListView.builder(
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final option = filtered[index];
-                          final subtitle = option.subtitle;
+                          final isCity = option.isCity;
                           return ListTile(
-                            title: Text(option.name),
-                            subtitle: subtitle == null ? null : Text(subtitle),
+                            title: Text(widget.labelOf(option)),
+                            subtitle: isCity == null
+                                ? null
+                                : Text(
+                                    isCity
+                                        ? l10n.cityTown
+                                        : l10n.villagePanchayat,
+                                  ),
                             onTap: () => Navigator.of(context).pop(option),
                           );
                         },
@@ -820,7 +859,7 @@ class _LocationDataError extends StatelessWidget {
           ),
         ),
         if (onRetry != null)
-          TextButton(onPressed: onRetry, child: const Text('Retry')),
+          TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
       ],
     );
   }
@@ -841,18 +880,19 @@ class _AccountNumberHeader extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
-            'AGRIHIRE ACCOUNT NUMBER',
-            style: TextStyle(
+          Text(
+            context.l10n.accountNumberLabel,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
               color: Colors.white70,
               fontSize: 10,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.1,
             ),
           ),
           const SizedBox(height: 5),
           SelectableText(
             accountNumber,
+            textDirection: TextDirection.ltr,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 18,

@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/app_language.dart';
 import 'features/authentication/customer_session_gate.dart';
 import 'firebase_options.dart';
 
@@ -28,20 +29,28 @@ class AgriHireApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'AgriHire',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _forestGreen,
-          surface: _pageBackground,
+    return ValueListenableBuilder<Locale>(
+      valueListenable: appLocale,
+      builder: (context, locale, _) => MaterialApp(
+        title: 'AgriHire',
+        debugShowCheckedModeBanner: false,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: _forestGreen,
+            surface: _pageBackground,
+          ),
+          scaffoldBackgroundColor: _pageBackground,
+          useMaterial3: true,
         ),
-        scaffoldBackgroundColor: _pageBackground,
-        useMaterial3: true,
+        home: firebaseInitializationError == null
+            ? const CustomerSessionGate()
+            : _FirebaseConfigurationScreen(
+                message: firebaseInitializationError!,
+              ),
       ),
-      home: firebaseInitializationError == null
-          ? const CustomerSessionGate()
-          : _FirebaseConfigurationScreen(message: firebaseInitializationError!),
     );
   }
 }

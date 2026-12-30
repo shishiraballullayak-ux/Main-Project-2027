@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/models/customer_account.dart';
 import '../../core/services/customer_api_client.dart';
 import '../../features/customer/customer_home_screen.dart';
@@ -46,6 +47,8 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
   void _handleAuthState(User? user) {
     final isFirstEvent = !_hasReceivedInitialAuthState;
     _hasReceivedInitialAuthState = true;
+    // Screens before the customer's account loads are always in English.
+    applyLanguage('en');
     setState(() {
       _user = user;
       _showIntro = isFirstEvent && user == null;
@@ -82,6 +85,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
         });
         return;
       }
+      applyLanguage(session.customer.language);
       setState(() {
         _session = session;
         _sessionError = null;
@@ -170,6 +174,15 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
     });
   }
 
+  Future<void> _selectLanguage(String code) async {
+    final userId = _user?.uid;
+    final session = await _authService.saveLanguage(code);
+    // Ignore the result if the account changed while saving.
+    if (!mounted || _user?.uid != userId) return;
+    applyLanguage(session.customer.language);
+    _updateCustomerSession(session);
+  }
+
   void _openCustomerProfile(User user, CustomerAccount account) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -256,6 +269,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
       account: session.customer,
       onProfileTap: () => _openCustomerProfile(user, session.customer),
       onLogout: _signOut,
+      onLanguageSelected: _selectLanguage,
     );
   }
 }

@@ -16,6 +16,7 @@ class CustomerAccount {
     required this.role,
     required this.isVerified,
     required this.accountStatus,
+    this.language = 'en',
   });
 
   final String id;
@@ -34,6 +35,7 @@ class CustomerAccount {
   final String role;
   final bool isVerified;
   final String accountStatus;
+  final String language;
 
   factory CustomerAccount.fromJson(Map<String, dynamic> json) {
     return CustomerAccount(
@@ -53,6 +55,7 @@ class CustomerAccount {
       role: _stringValue(json, 'role'),
       isVerified: json['isVerified'] == true,
       accountStatus: _stringValue(json, 'accountStatus'),
+      language: _stringValue(json, 'language'),
     );
   }
 

@@ -6,12 +6,14 @@ class IndianLocationOption {
   const IndianLocationOption({
     required this.code,
     required this.name,
-    this.subtitle,
+    this.isCity,
   });
 
   final String code;
   final String name;
-  final String? subtitle;
+
+  /// Null for states and districts.
+  final bool? isCity;
 }
 
 class IndianLocationException implements Exception {
@@ -54,13 +56,9 @@ class IndianLocationDirectory {
     final district = state[districtCode] as Map<String, dynamic>;
     return [
       for (final name in (district['cities'] as List).cast<String>())
-        IndianLocationOption(code: name, name: name, subtitle: 'City / Town'),
+        IndianLocationOption(code: name, name: name, isCity: true),
       for (final name in (district['villages'] as List).cast<String>())
-        IndianLocationOption(
-          code: name,
-          name: name,
-          subtitle: 'Village / Panchayat',
-        ),
+        IndianLocationOption(code: name, name: name, isCity: false),
     ];
   }
 

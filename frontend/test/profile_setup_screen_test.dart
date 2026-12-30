@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:agri_hire/core/l10n/app_language.dart';
 import 'package:agri_hire/core/models/customer_account.dart';
 import 'package:agri_hire/core/services/indian_location_directory.dart';
 import 'package:agri_hire/features/authentication/customer_auth_service.dart';
@@ -71,6 +72,7 @@ void main() {
     final authService = _TestCustomerAuthService(_savedAccount);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: ProfileSetupScreen(
           user: _TestUser(),
           account: _newAccount,
@@ -113,6 +115,7 @@ void main() {
     final authService = _TestCustomerAuthService(_savedAccount);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
         home: ProfileSetupScreen(
           user: _TestUser(),
           account: _savedAccount,

@@ -94,7 +94,31 @@ class CustomerAuthService {
     required String location,
     required String pinCode,
     String? profileImage,
-  }) async {
+  }) {
+    return _withIdToken(
+      (token) => _apiClient.updateProfile(
+        idToken: token,
+        name: name,
+        email: email,
+        address: address,
+        state: state,
+        district: district,
+        location: location,
+        pinCode: pinCode,
+        profileImage: profileImage,
+      ),
+    );
+  }
+
+  Future<CustomerSession> saveLanguage(String language) {
+    return _withIdToken(
+      (token) => _apiClient.updateLanguage(idToken: token, language: language),
+    );
+  }
+
+  Future<CustomerSession> _withIdToken(
+    Future<CustomerSession> Function(String token) request,
+  ) async {
     final user = _requireCurrentUser();
     final token = await user.getIdToken();
     if (token == null || token.isEmpty) {
@@ -105,32 +129,12 @@ class CustomerAuthService {
       );
     }
     try {
-      return await _apiClient.updateProfile(
-        idToken: token,
-        name: name,
-        email: email,
-        address: address,
-        state: state,
-        district: district,
-        location: location,
-        pinCode: pinCode,
-        profileImage: profileImage,
-      );
+      return await request(token);
     } on CustomerApiException catch (error) {
       if (error.statusCode != 401) rethrow;
       final refreshedToken = await user.getIdToken(true);
       if (refreshedToken == null || refreshedToken.isEmpty) rethrow;
-      return _apiClient.updateProfile(
-        idToken: refreshedToken,
-        name: name,
-        email: email,
-        address: address,
-        state: state,
-        district: district,
-        location: location,
-        pinCode: pinCode,
-        profileImage: profileImage,
-      );
+      return request(refreshedToken);
     }
   }
 

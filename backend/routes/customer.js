@@ -22,6 +22,7 @@ function serializeCustomer(customer) {
     name: customer.name,
     email: customer.email,
     profileImage: customer.profileImage,
+    language: customer.language,
     address: customer.address,
     state: customer.state,
     district: customer.district,
@@ -101,6 +102,24 @@ router.put(
     const customer = await Customer.findByIdAndUpdate(
       req.customer._id,
       { $set: updates },
+      { returnDocument: 'after', runValidators: true },
+    );
+    return res.json(customerResponse(customer));
+  },
+);
+
+router.put(
+  '/language',
+  requireFirebaseCustomer,
+  requireActiveCustomer,
+  async (req, res) => {
+    const language = req.body?.language;
+    if (!Customer.LANGUAGES.includes(language)) {
+      throw new ApiError(400, 'invalid_language', 'This language is not supported.');
+    }
+    const customer = await Customer.findByIdAndUpdate(
+      req.customer._id,
+      { $set: { language } },
       { returnDocument: 'after', runValidators: true },
     );
     return res.json(customerResponse(customer));

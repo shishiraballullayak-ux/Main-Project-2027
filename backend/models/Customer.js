@@ -1,5 +1,10 @@
 const mongoose = require('mongoose');
 
+// Must match the languages offered by the Flutter app.
+const LANGUAGES = [
+  'en', 'hi', 'kn', 'ml', 'ta', 'te', 'mr', 'bn', 'gu', 'pa', 'or', 'ur', 'as',
+];
+
 const customerSchema = new mongoose.Schema(
   {
     firebaseUid: {
@@ -35,6 +40,11 @@ const customerSchema = new mongoose.Schema(
     profileImage: {
       type: String,
       default: '',
+    },
+    language: {
+      type: String,
+      enum: LANGUAGES,
+      default: 'en',
     },
     address: {
       type: String,
@@ -95,3 +105,4 @@ customerSchema.index({ phoneNumber: 1 }, { unique: true });
 
 module.exports =
   mongoose.models.Customer || mongoose.model('Customer', customerSchema);
+module.exports.LANGUAGES = LANGUAGES;

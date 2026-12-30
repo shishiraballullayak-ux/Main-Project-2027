@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
+
 class ComingSoonScreen extends StatelessWidget {
   const ComingSoonScreen({required this.title, super.key});
 
@@ -13,13 +15,13 @@ class ComingSoonScreen extends StatelessWidget {
         backgroundColor: const Color(0xFFF7F9F4),
         title: Text(title),
       ),
-      body: const Center(
+      body: Center(
         child: Padding(
-          padding: EdgeInsets.all(28),
+          padding: const EdgeInsets.all(28),
           child: Text(
-            'This section is coming soon.',
+            context.l10n.comingSoon,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFF788579), fontSize: 15),
+            style: const TextStyle(color: Color(0xFF788579), fontSize: 15),
           ),
         ),
       ),

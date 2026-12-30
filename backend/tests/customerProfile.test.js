@@ -22,7 +22,7 @@ const profile = {
 };
 const photo = `data:image/jpeg;base64,${Buffer.alloc(100 * 1024).toString('base64')}`;
 
-async function putProfile(t, body) {
+async function putProfile(t, body, route = 'profile') {
   let saved;
   t.mock.method(Customer, 'findOne', async () => ({
     _id: 'id-1',
@@ -36,7 +36,7 @@ async function putProfile(t, body) {
   await new Promise((resolve) => server.once('listening', resolve));
   try {
     const response = await fetch(
-      `http://127.0.0.1:${server.address().port}/api/customer/profile`,
+      `http://127.0.0.1:${server.address().port}/api/customer/${route}`,
       {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
@@ -62,6 +62,16 @@ test('deletes the photo only when an empty one is sent', async (t) => {
 
   const untouched = await putProfile(t, profile);
   assert.equal('profileImage' in untouched.saved, false);
+});
+
+test('saves only supported languages to the account', async (t) => {
+  const saved = await putProfile(t, { language: 'ml' }, 'language');
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.saved, { language: 'ml' });
+
+  const rejected = await putProfile(t, { language: 'fr' }, 'language');
+  assert.equal(rejected.status, 400);
+  assert.equal(rejected.saved, undefined);
 });
 
 test('rejects photos that are not small images', async (t) => {

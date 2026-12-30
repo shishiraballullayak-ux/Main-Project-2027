@@ -34,7 +34,7 @@ void main() {
       stateCode: kerala.code,
       districtCode: ernakulam.code,
     );
-    expect(localities.first.subtitle, 'City / Town');
+    expect(localities.first.isCity, isTrue);
     expect(localities.map((option) => option.name), contains('Kochi'));
   });
 }
