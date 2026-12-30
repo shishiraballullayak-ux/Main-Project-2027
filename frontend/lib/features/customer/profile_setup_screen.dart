@@ -6,21 +6,25 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/customer_account.dart';
+import '../../core/models/profile_image.dart';
 import '../../core/services/customer_api_client.dart';
-import '../../core/services/indian_location_api_client.dart';
+import '../../core/services/indian_location_directory.dart';
 import '../authentication/customer_auth_service.dart';
+import 'profile_avatar.dart';
 
 const _forestGreen = Color(0xFF245C35);
 const _secondaryText = Color(0xFF788579);
 const _pageBackground = Color(0xFFF7F9F4);
 
+/// First-time profile setup, and the "My profile" editor when [isEditing].
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({
     required this.user,
     required this.account,
     required this.authService,
     required this.onProfileSaved,
-    this.locationApiClient,
+    this.isEditing = false,
+    this.locationDirectory,
     this.imagePicker,
     super.key,
   });
@@ -29,7 +33,8 @@ class ProfileSetupScreen extends StatefulWidget {
   final CustomerAccount account;
   final CustomerAuthService authService;
   final ValueChanged<CustomerSession> onProfileSaved;
-  final IndianLocationApiClient? locationApiClient;
+  final bool isEditing;
+  final IndianLocationDirectory? locationDirectory;
   final ImagePicker? imagePicker;
 
   @override
@@ -43,8 +48,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _addressController = TextEditingController();
   final _locationController = TextEditingController();
   final _pinCodeController = TextEditingController();
-  final _locationFocusNode = FocusNode();
-  late final IndianLocationApiClient _locationApiClient;
+  late final IndianLocationDirectory _locationDirectory;
   late final ImagePicker _imagePicker;
 
   List<IndianLocationOption> _states = const [];
@@ -52,14 +56,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   List<IndianLocationOption> _localityOptions = const [];
   IndianLocationOption? _selectedState;
   IndianLocationOption? _selectedDistrict;
-  XFile? _selectedImage;
-  Uint8List? _selectedImageBytes;
+  late String _savedImage;
+  String? _selectedImage;
+  bool _removeSavedImage = false;
   bool _isLoadingStates = false;
   bool _isLoadingDistricts = false;
   bool _isLoadingLocalities = false;
-  bool _showLocalitySuggestions = false;
   bool _isSaving = false;
-  bool _photoUploadFailed = false;
   int _districtRequestId = 0;
   int _localityRequestId = 0;
   String? _stateError;
@@ -70,14 +73,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   void initState() {
     super.initState();
-    _locationApiClient = widget.locationApiClient ?? IndianLocationApiClient();
+    _locationDirectory = widget.locationDirectory ?? IndianLocationDirectory();
     _imagePicker = widget.imagePicker ?? ImagePicker();
+    _savedImage = widget.account.profileImage;
     _nameController.text = widget.account.name;
     _emailController.text = widget.account.email;
     _addressController.text = widget.account.address;
     _locationController.text = widget.account.location;
     _pinCodeController.text = widget.account.pinCode;
-    _locationFocusNode.addListener(_handleLocationFocusChange);
     unawaited(_loadStates());
   }
 
@@ -88,16 +91,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     _addressController.dispose();
     _locationController.dispose();
     _pinCodeController.dispose();
-    _locationFocusNode
-      ..removeListener(_handleLocationFocusChange)
-      ..dispose();
     super.dispose();
-  }
-
-  void _handleLocationFocusChange() {
-    if (!_locationFocusNode.hasFocus && _showLocalitySuggestions && mounted) {
-      setState(() => _showLocalitySuggestions = false);
-    }
   }
 
   Future<void> _loadStates() async {
@@ -106,7 +100,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _stateError = null;
     });
     try {
-      final states = await _locationApiClient.fetchStates();
+      final states = await _locationDirectory.fetchStates();
       if (!mounted) return;
       setState(() {
         _states = states;
@@ -119,7 +113,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       if (savedState.isNotEmpty) {
         await _selectState(savedState.first, restoreSavedDistrict: true);
       }
-    } on IndianLocationApiException catch (error) {
+    } on IndianLocationException catch (error) {
       if (!mounted) return;
       setState(() {
         _stateError = error.message;
@@ -143,11 +137,10 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _localityError = null;
       _isLoadingDistricts = true;
       _isLoadingLocalities = false;
-      _showLocalitySuggestions = false;
       if (!restoreSavedDistrict) _locationController.clear();
     });
     try {
-      final districts = await _locationApiClient.fetchDistricts(state.code);
+      final districts = await _locationDirectory.fetchDistricts(state.code);
       if (!mounted || requestId != _districtRequestId) return;
       setState(() {
         _districts = districts;
@@ -165,7 +158,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
           );
         }
       }
-    } on IndianLocationApiException catch (error) {
+    } on IndianLocationException catch (error) {
       if (!mounted || requestId != _districtRequestId) return;
       setState(() {
         _districtError = error.message;
@@ -184,19 +177,19 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _localityOptions = const [];
       _localityError = null;
       _isLoadingLocalities = true;
-      _showLocalitySuggestions = false;
       if (!restoreSavedLocation) _locationController.clear();
     });
     try {
-      final localities = await _locationApiClient.fetchLocalities(
-        district.code,
+      final localities = await _locationDirectory.fetchLocalities(
+        stateCode: _selectedState!.code,
+        districtCode: district.code,
       );
       if (!mounted || requestId != _localityRequestId) return;
       setState(() {
         _localityOptions = localities;
         _isLoadingLocalities = false;
       });
-    } on IndianLocationApiException catch (error) {
+    } on IndianLocationException catch (error) {
       if (!mounted || requestId != _localityRequestId) return;
       setState(() {
         _localityError = error.message;
@@ -221,16 +214,31 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     if (selected != null && mounted) await _selectDistrict(selected);
   }
 
+  Future<void> _pickLocality() async {
+    final selected = await _showLocationPicker(
+      title: 'Select city, town or village',
+      options: _localityOptions,
+      allowCustom: true,
+    );
+    if (selected != null && mounted) {
+      setState(() => _locationController.text = selected.name);
+    }
+  }
+
   Future<IndianLocationOption?> _showLocationPicker({
     required String title,
     required List<IndianLocationOption> options,
+    bool allowCustom = false,
   }) {
     return showModalBottomSheet<IndianLocationOption>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      builder: (context) =>
-          _SearchableLocationPicker(title: title, options: options),
+      builder: (context) => _SearchableLocationPicker(
+        title: title,
+        options: options,
+        allowCustom: allowCustom,
+      ),
     );
   }
 
@@ -238,23 +246,25 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     try {
       final image = await _imagePicker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 85,
-        maxWidth: 1200,
+        imageQuality: 75,
+        maxWidth: 512,
+        maxHeight: 512,
       );
       if (!mounted || image == null) return;
       final imageBytes = await image.readAsBytes();
-      if (imageBytes.lengthInBytes > 5 * 1024 * 1024) {
+      if (!mounted) return;
+      final dataUrl = profileImageDataUrl(imageBytes);
+      if (dataUrl == null || imageBytes.lengthInBytes > maxProfileImageBytes) {
         setState(() {
-          _selectedImage = null;
-          _selectedImageBytes = null;
-          _errorMessage = 'Choose a profile photo smaller than 5 MB.';
+          _errorMessage = dataUrl == null
+              ? 'Choose a JPG, PNG, or WebP image.'
+              : 'This photo is too large. Choose a smaller one.';
         });
         return;
       }
       setState(() {
-        _selectedImage = image;
-        _selectedImageBytes = imageBytes;
-        _photoUploadFailed = false;
+        _selectedImage = dataUrl;
+        _removeSavedImage = false;
         _errorMessage = null;
       });
     } on PlatformException {
@@ -266,21 +276,25 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     }
   }
 
+  String get _displayedImage =>
+      _selectedImage ?? (_removeSavedImage ? '' : _savedImage);
+
+  void _removePhoto() {
+    setState(() {
+      _selectedImage = null;
+      _removeSavedImage = _savedImage.isNotEmpty;
+      _errorMessage = null;
+    });
+  }
+
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       _isSaving = true;
-      _photoUploadFailed = false;
       _errorMessage = null;
     });
 
     try {
-      String? profileImage;
-      if (_selectedImage != null) {
-        profileImage = await widget.authService.uploadProfileImage(
-          _selectedImage!,
-        );
-      }
       final session = await widget.authService.saveCustomerProfile(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
@@ -289,7 +303,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         district: _selectedDistrict!.name,
         location: _locationController.text.trim(),
         pinCode: _pinCodeController.text.trim(),
-        profileImage: profileImage,
+        profileImage: _selectedImage ?? (_removeSavedImage ? '' : null),
       );
       if (!mounted) return;
       if (session.needsProfileSetup) {
@@ -301,6 +315,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         return;
       }
       widget.onProfileSaved(session);
+      if (!widget.isEditing) return;
+      setState(() {
+        _isSaving = false;
+        _savedImage = session.customer.profileImage;
+        _selectedImage = null;
+        _removeSavedImage = false;
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profile saved.')));
     } on CustomerApiException catch (error) {
       if (!mounted) return;
       setState(() {
@@ -310,9 +333,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     } on FirebaseException {
       if (!mounted) return;
       setState(() {
-        _errorMessage =
-            'Your photo could not be uploaded. Retry or continue without it.';
-        _photoUploadFailed = true;
+        _errorMessage = 'Your sign-in could not be refreshed. Check your connection and retry.';
         _isSaving = false;
       });
     } on FormatException catch (error) {
@@ -322,16 +343,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         _isSaving = false;
       });
     }
-  }
-
-  Future<void> _continueWithoutPhoto() async {
-    setState(() {
-      _selectedImage = null;
-      _selectedImageBytes = null;
-      _photoUploadFailed = false;
-      _errorMessage = null;
-    });
-    await _saveProfile();
   }
 
   String? _requiredField(String? value, String label, int maxLength) {
@@ -358,17 +369,6 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       return 'PIN code must contain exactly 6 digits.';
     }
     return null;
-  }
-
-  List<IndianLocationOption> get _matchingLocalities {
-    final query = _locationController.text.trim().toLowerCase();
-    return _localityOptions
-        .where(
-          (option) =>
-              query.isEmpty || option.name.toLowerCase().contains(query),
-        )
-        .take(8)
-        .toList();
   }
 
   Widget _buildLocationSelector({
@@ -411,16 +411,14 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final verifiedPhone = widget.user.phoneNumber ?? widget.account.phoneNumber;
-    final localitySuggestions = _showLocalitySuggestions
-        ? _matchingLocalities
-        : const <IndianLocationOption>[];
+    final location = _locationController.text;
 
     return Scaffold(
       backgroundColor: _pageBackground,
       appBar: AppBar(
         backgroundColor: _pageBackground,
-        title: const Text('Personal details'),
-        automaticallyImplyLeading: false,
+        title: Text(widget.isEditing ? 'My profile' : 'Personal details'),
+        automaticallyImplyLeading: widget.isEditing,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -433,10 +431,16 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text(
-                      'Add your contact and address details to finish setting '
-                      'up your customer account.',
-                      style: TextStyle(
+                    _AccountNumberHeader(
+                      accountNumber: widget.account.accountNumber,
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      widget.isEditing
+                          ? 'Your saved details. Edit any field and tap Save.'
+                          : 'Add your contact and address details to finish '
+                                'setting up your customer account.',
+                      style: const TextStyle(
                         color: _secondaryText,
                         fontSize: 14,
                         height: 1.5,
@@ -446,10 +450,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     Center(
                       child: Stack(
                         children: [
-                          _ProfilePhoto(
-                            selectedImageBytes: _selectedImageBytes,
-                            imageUrl: widget.account.profileImage,
-                          ),
+                          ProfileAvatar(image: _displayedImage, size: 104),
                           Positioned(
                             right: 0,
                             bottom: 0,
@@ -476,6 +477,23 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(color: _secondaryText, fontSize: 12),
                     ),
+                    if (_displayedImage.isNotEmpty)
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _isSaving ? null : _removePhoto,
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('Remove photo'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFFB3261E),
+                          ),
+                        ),
+                      )
+                    else if (_removeSavedImage)
+                      const Text(
+                        'Your photo will be deleted when you tap Save.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: _secondaryText, fontSize: 12),
+                      ),
                     const SizedBox(height: 20),
                     _ProfileField(
                       key: const ValueKey('name-field'),
@@ -562,73 +580,58 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ),
                     ],
                     const SizedBox(height: 13),
-                    TextFormField(
-                      key: const ValueKey('locality-field'),
-                      controller: _locationController,
-                      focusNode: _locationFocusNode,
-                      enabled: _selectedDistrict != null,
-                      validator: (value) =>
-                          _requiredField(value, 'City / Town / Panchayat', 150),
-                      onTap: () =>
-                          setState(() => _showLocalitySuggestions = true),
-                      onChanged: (_) =>
-                          setState(() => _showLocalitySuggestions = true),
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: 'City / Town / Panchayat',
-                        helperText: _selectedDistrict == null
-                            ? 'Select a district first.'
-                            : 'Choose a suggestion or enter your locality.',
-                        prefixIcon: const Icon(
-                          Icons.place_outlined,
-                          color: _forestGreen,
-                        ),
-                        suffixIcon: _isLoadingLocalities
-                            ? const Padding(
-                                padding: EdgeInsets.all(14),
-                                child: SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                ),
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                    _buildLocationSelector(
+                      label: 'City / Town / Village',
+                      keyPrefix: 'locality',
+                      value: location.isEmpty
+                          ? null
+                          : IndianLocationOption(
+                              code: location,
+                              name: location,
+                            ),
+                      enabled:
+                          _selectedDistrict != null && !_isLoadingLocalities,
+                      isLoading: _isLoadingLocalities,
+                      icon: Icons.place_outlined,
+                      validator: (_) => _requiredField(
+                        _locationController.text,
+                        'City / Town / Village',
+                        150,
                       ),
+                      onTap: _pickLocality,
                     ),
-                    if (localitySuggestions.isNotEmpty)
-                      _LocalitySuggestions(
-                        options: localitySuggestions,
-                        onSelected: (option) {
-                          _locationController.text = option.name;
-                          setState(() => _showLocalitySuggestions = false);
-                          _locationFocusNode.unfocus();
-                        },
-                      ),
                     if (_localityError != null) ...[
                       const SizedBox(height: 6),
-                      Text(
-                        'Locality suggestions are unavailable. You can still '
-                        'enter your city, town, or panchayat manually.',
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: _secondaryText),
+                      _LocationDataError(
+                        message: _localityError!,
+                        onRetry: _selectedDistrict == null
+                            ? null
+                            : () => _selectDistrict(
+                                _selectedDistrict!,
+                                restoreSavedLocation: true,
+                              ),
                       ),
                     ],
                     const SizedBox(height: 5),
                     const Text(
-                      'Suggestions: Government of India Local Government '
-                      'Directory (LGD); locality entry can be edited.',
+                      'Location list: Government of India Local Government '
+                      'Directory (LGD).',
                       style: TextStyle(
                         color: _secondaryText,
                         fontSize: 11,
                         height: 1.4,
                       ),
+                    ),
+                    const SizedBox(height: 13),
+                    _ProfileField(
+                      key: const ValueKey('address-line-field'),
+                      controller: _addressController,
+                      label: 'Address (exact location)',
+                      icon: Icons.home_outlined,
+                      validator: (value) =>
+                          _requiredField(value, 'Address', 300),
+                      maxLines: 3,
+                      textCapitalization: TextCapitalization.sentences,
                     ),
                     const SizedBox(height: 13),
                     _ProfileField(
@@ -643,28 +646,9 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                         LengthLimitingTextInputFormatter(6),
                       ],
                     ),
-                    const SizedBox(height: 13),
-                    _ProfileField(
-                      key: const ValueKey('address-line-field'),
-                      controller: _addressController,
-                      label: 'Address line',
-                      icon: Icons.home_outlined,
-                      validator: (value) =>
-                          _requiredField(value, 'Address line', 300),
-                      maxLines: 2,
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 14),
                       _InlineError(message: _errorMessage!),
-                      if (_photoUploadFailed)
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: _isSaving ? null : _continueWithoutPhoto,
-                            child: const Text('Continue without photo'),
-                          ),
-                        ),
                     ],
                     const SizedBox(height: 22),
                     SizedBox(
@@ -687,23 +671,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Save and continue',
-                                style: TextStyle(
+                            : Text(
+                                widget.isEditing ? 'Save' : 'Save and continue',
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Account ${widget.account.accountNumber}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: _secondaryText,
-                        fontSize: 12,
-                        letterSpacing: 0.3,
                       ),
                     ),
                   ],
@@ -718,10 +692,15 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
 }
 
 class _SearchableLocationPicker extends StatefulWidget {
-  const _SearchableLocationPicker({required this.title, required this.options});
+  const _SearchableLocationPicker({
+    required this.title,
+    required this.options,
+    required this.allowCustom,
+  });
 
   final String title;
   final List<IndianLocationOption> options;
+  final bool allowCustom;
 
   @override
   State<_SearchableLocationPicker> createState() =>
@@ -739,10 +718,15 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _searchController.text.trim().toLowerCase();
+    final typed = _searchController.text.trim();
+    final query = typed.toLowerCase();
     final filtered = widget.options
         .where((option) => option.name.toLowerCase().contains(query))
         .toList();
+    final offerTyped =
+        widget.allowCustom &&
+        typed.isNotEmpty &&
+        !filtered.any((option) => option.name.toLowerCase() == query);
 
     return SafeArea(
       child: Padding(
@@ -781,6 +765,15 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
                 ),
               ),
               const SizedBox(height: 8),
+              if (offerTyped)
+                ListTile(
+                  leading: const Icon(Icons.edit_location_alt_outlined),
+                  title: Text('Use "$typed"'),
+                  subtitle: const Text('Not in the list? Enter it yourself.'),
+                  onTap: () =>
+                      Navigator.of(context)
+                          .pop(IndianLocationOption(code: typed, name: typed)),
+                ),
               Expanded(
                 child: filtered.isEmpty
                     ? const Center(child: Text('No matches found.'))
@@ -788,8 +781,10 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final option = filtered[index];
+                          final subtitle = option.subtitle;
                           return ListTile(
                             title: Text(option.name),
+                            subtitle: subtitle == null ? null : Text(subtitle),
                             onTap: () => Navigator.of(context).pop(option),
                           );
                         },
@@ -797,38 +792,6 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LocalitySuggestions extends StatelessWidget {
-  const _LocalitySuggestions({required this.options, required this.onSelected});
-
-  final List<IndianLocationOption> options;
-  final ValueChanged<IndianLocationOption> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 5),
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: Color(0xFFE4EAE0)),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (final option in options)
-              ListTile(
-                dense: true,
-                title: Text(option.name),
-                onTap: () => onSelected(option),
-              ),
-          ],
         ),
       ),
     );
@@ -863,47 +826,42 @@ class _LocationDataError extends StatelessWidget {
   }
 }
 
-class _ProfilePhoto extends StatelessWidget {
-  const _ProfilePhoto({
-    required this.selectedImageBytes,
-    required this.imageUrl,
-  });
+class _AccountNumberHeader extends StatelessWidget {
+  const _AccountNumberHeader({required this.accountNumber});
 
-  final Uint8List? selectedImageBytes;
-  final String imageUrl;
+  final String accountNumber;
 
   @override
   Widget build(BuildContext context) {
-    Widget image;
-    if (selectedImageBytes != null) {
-      image = Image.memory(selectedImageBytes!, fit: BoxFit.cover);
-    } else if (imageUrl.isNotEmpty) {
-      image = Image.network(
-        imageUrl,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) =>
-            const Icon(Icons.person_rounded, color: _forestGreen, size: 40),
-      );
-    } else {
-      image = const Icon(Icons.person_rounded, color: _forestGreen, size: 40);
-    }
     return Container(
-      width: 104,
-      height: 104,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF1DF),
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 4),
-        boxShadow: [
-          BoxShadow(
-            color: _forestGreen.withValues(alpha: 0.12),
-            blurRadius: 18,
-            offset: const Offset(0, 7),
+        color: _forestGreen,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'AGRIHIRE ACCOUNT NUMBER',
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 5),
+          SelectableText(
+            accountNumber,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.65,
+            ),
           ),
         ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: image,
     );
   }
 }

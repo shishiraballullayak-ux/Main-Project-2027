@@ -44,29 +44,26 @@ function customerResponse(customer, isNewCustomer = false) {
   };
 }
 
-function profileImageUrl(value) {
+// Must stay within the limit enforced by the Flutter app.
+const MAX_PROFILE_IMAGE_BYTES = 700 * 1024;
+
+function profileImageDataUrl(value) {
   if (value === undefined) return undefined;
   if (value === null || value === '') return '';
-  if (typeof value !== 'string') {
-    throw new ApiError(400, 'invalid_profile_image', 'Profile image URL is invalid.');
-  }
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    throw new ApiError(400, 'invalid_profile_image', 'Profile image URL is invalid.');
-  }
-  if (
-    parsed.protocol !== 'https:' ||
-    parsed.hostname !== 'firebasestorage.googleapis.com'
-  ) {
+  const match =
+    typeof value === 'string' &&
+    /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if (!match) {
     throw new ApiError(
       400,
       'invalid_profile_image',
-      'Profile image must be stored in AgriHire Firebase Storage.',
+      'Profile photo must be a JPG, PNG, or WebP image.',
     );
   }
-  return parsed.toString();
+  if (Buffer.byteLength(match[1], 'base64') > MAX_PROFILE_IMAGE_BYTES) {
+    throw new ApiError(400, 'invalid_profile_image', 'Profile photo is too large.');
+  }
+  return value;
 }
 
 router.post('/session', requireFirebaseCustomer, async (req, res) => {
@@ -96,14 +93,15 @@ router.put(
   requireActiveCustomer,
   async (req, res) => {
     const updates = validateCustomerProfileInput(req.body);
-    if (!updates.email) delete updates.email;
-    const imageUrl = profileImageUrl(req.body.profileImage);
-    if (imageUrl !== undefined) updates.profileImage = imageUrl;
+    // An omitted email is kept; an empty one clears it.
+    if (req.body.email === undefined) delete updates.email;
+    const profileImage = profileImageDataUrl(req.body.profileImage);
+    if (profileImage !== undefined) updates.profileImage = profileImage;
 
     const customer = await Customer.findByIdAndUpdate(
       req.customer._id,
       { $set: updates },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     );
     return res.json(customerResponse(customer));
   },

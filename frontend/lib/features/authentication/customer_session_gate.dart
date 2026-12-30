@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/customer_account.dart';
 import '../../core/services/customer_api_client.dart';
 import '../../features/customer/customer_home_screen.dart';
-import '../../features/customer/customer_profile_screen.dart';
 import '../../features/customer/get_started_screen.dart';
 import '../../features/customer/profile_setup_screen.dart';
 import '../../screens/role_selection_screen.dart';
@@ -171,22 +170,18 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
     });
   }
 
-  void _openCustomerProfile(CustomerAccount account) {
+  void _openCustomerProfile(User user, CustomerAccount account) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => CustomerProfileScreen(
+        builder: (_) => ProfileSetupScreen(
+          user: user,
           account: account,
-          onSignOut: _signOutFromProfile,
+          authService: _authService,
+          onProfileSaved: _updateCustomerSession,
+          isEditing: true,
         ),
       ),
     );
-  }
-
-  Future<void> _signOutFromProfile() async {
-    await _authService.signOut();
-    if (mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
   }
 
   @override
@@ -259,7 +254,8 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
     }
     return CustomerHomeScreen(
       account: session.customer,
-      onProfileTap: () => _openCustomerProfile(session.customer),
+      onProfileTap: () => _openCustomerProfile(user, session.customer),
+      onLogout: _signOut,
     );
   }
 }

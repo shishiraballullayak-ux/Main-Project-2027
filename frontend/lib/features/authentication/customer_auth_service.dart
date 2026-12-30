@@ -1,6 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../../core/models/customer_account.dart';
 import '../../core/services/customer_api_client.dart';
@@ -12,20 +10,14 @@ typedef CodeSentCallback = void Function(
 typedef PhoneAuthErrorCallback = void Function(String message);
 
 class CustomerAuthService {
-  CustomerAuthService({
-    FirebaseAuth? auth,
-    FirebaseStorage? storage,
-    CustomerApiClient? apiClient,
-  }) : _auth = auth ?? FirebaseAuth.instance,
-       _storageOverride = storage,
-       _apiClient = apiClient ?? CustomerApiClient();
+  CustomerAuthService({FirebaseAuth? auth, CustomerApiClient? apiClient})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _apiClient = apiClient ?? CustomerApiClient();
 
   static final CustomerAuthService instance = CustomerAuthService();
 
   final FirebaseAuth _auth;
-  final FirebaseStorage? _storageOverride;
   final CustomerApiClient _apiClient;
-  FirebaseStorage get _storage => _storageOverride ?? FirebaseStorage.instance;
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
@@ -140,24 +132,6 @@ class CustomerAuthService {
         profileImage: profileImage,
       );
     }
-  }
-
-  Future<String> uploadProfileImage(XFile image) async {
-    final user = _requireCurrentUser();
-    final contentType = image.mimeType ?? 'image/jpeg';
-    const supportedTypes = {'image/jpeg', 'image/png', 'image/webp'};
-    if (!supportedTypes.contains(contentType)) {
-      throw const FormatException('Choose a JPG, PNG, or WebP image.');
-    }
-    final extension = contentType.split('/').last;
-    final reference = _storage.ref().child(
-      'customers/${user.uid}/profile.$extension',
-    );
-    final snapshot = await reference.putData(
-      await image.readAsBytes(),
-      SettableMetadata(contentType: contentType),
-    );
-    return snapshot.ref.getDownloadURL();
   }
 
   Future<void> signOut() => _auth.signOut();

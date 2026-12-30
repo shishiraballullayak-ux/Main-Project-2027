@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/customer_account.dart';
+import 'customer_drawer.dart';
+import 'profile_avatar.dart';
 
 const _forestGreen = Color(0xFF245C35);
 const _secondaryGreen = Color(0xFF4C8C45);
@@ -11,11 +13,13 @@ class CustomerHomeScreen extends StatelessWidget {
   const CustomerHomeScreen({
     required this.account,
     required this.onProfileTap,
+    required this.onLogout,
     super.key,
   });
 
   final CustomerAccount account;
   final VoidCallback onProfileTap;
+  final Future<void> Function() onLogout;
 
   static const _services = <({String name, IconData icon})>[
     (name: 'Coconut plucking', icon: Icons.park_rounded),
@@ -31,6 +35,11 @@ class CustomerHomeScreen extends StatelessWidget {
     final greetingName = account.name.trim().split(' ').first;
     return Scaffold(
       backgroundColor: _pageBackground,
+      drawer: CustomerDrawer(
+        account: account,
+        onProfileTap: onProfileTap,
+        onLogout: onLogout,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -42,6 +51,17 @@ class CustomerHomeScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Builder(
+                        builder: (context) => IconButton(
+                          onPressed: Scaffold.of(context).openDrawer,
+                          tooltip: 'Open menu',
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: _forestGreen,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
                       const Expanded(
                         child: Text(
                           'AgriHire',
@@ -56,7 +76,10 @@ class CustomerHomeScreen extends StatelessWidget {
                       IconButton(
                         onPressed: onProfileTap,
                         tooltip: 'Customer profile',
-                        icon: _ProfileAvatar(account: account, size: 44),
+                        icon: ProfileAvatar(
+                          image: account.profileImage,
+                          size: 44,
+                        ),
                       ),
                     ],
                   ),
@@ -243,26 +266,6 @@ class _ServiceTile extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({required this.account, required this.size});
-
-  final CustomerAccount account;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final image = account.profileImage;
-    return CircleAvatar(
-      radius: size / 2,
-      backgroundColor: const Color(0xFFE7EEDF),
-      foregroundImage: image.isEmpty ? null : NetworkImage(image),
-      child: image.isEmpty
-          ? const Icon(Icons.person_rounded, color: _forestGreen)
-          : null,
     );
   }
 }

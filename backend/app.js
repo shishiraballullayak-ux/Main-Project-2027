@@ -10,6 +10,8 @@ const app = express();
 
 app.use(helmet());
 app.use(cors());
+// The profile update carries the photo, so it needs a larger body limit.
+app.use('/api/customer/profile', express.json({ limit: '1mb' }));
 app.use(express.json({ limit: '32kb' }));
 
 app.get('/health', (request, response) => {

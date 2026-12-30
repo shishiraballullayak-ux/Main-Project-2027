@@ -12,6 +12,28 @@ Wage workers hiring application.
 - `frontend/` — Flutter app; `http` is installed for API requests. The splash logo and animation are in `frontend/assets/images/` and `frontend/assets/videos/`.
 - `backend/` — Express API with Mongoose, dotenv, CORS, and Helmet.
 
+## Customer app
+
+The home screen has a top-left menu with My Profile, Book Worker, My Booking,
+Booking History, Payment and Transaction, Settings, and Logout. Only My Profile
+and Logout are implemented so far; the others show a "coming soon" screen.
+
+Profile photos are resized in the app (maximum 700 KB) and stored in MongoDB
+with the customer record, so Firebase Storage is not required.
+
+## Location data
+
+State, district, city/town and village/panchayat lists are bundled in
+`frontend/assets/locations/`, sourced from the Government of India
+[Local Government Directory](https://lgdirectory.gov.in) through
+[ramSeraph/opendata](https://ramseraph.github.io/opendata/lgd/). To refresh
+them, run this from `frontend/`:
+
+```
+pip install pyarrow
+python tool/generate_location_data.py
+```
+
 ## Run locally
 1. Install Flutter and Node.js.
 2. Start a local MongoDB instance, or use a MongoDB Atlas connection string.
