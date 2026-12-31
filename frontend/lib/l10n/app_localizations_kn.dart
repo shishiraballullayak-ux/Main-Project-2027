@@ -167,7 +167,7 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'ಸ್ಥಳಗಳ ಪಟ್ಟಿ: ಭಾರತ ಸರ್ಕಾರದ ಸ್ಥಳೀಯ ಸರ್ಕಾರಿ ಡೈರೆಕ್ಟರಿ (LGD).';
+      'ಸ್ಥಳಗಳ ಪಟ್ಟಿ: ಭಾರತ ಸರ್ಕಾರದ ಸ್ಥಳೀಯ ಸರ್ಕಾರಿ ಡೈರೆಕ್ಟರಿ (LGD), Jal Jeevan Mission ಮತ್ತು GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'ವಿಳಾಸ (ನಿಖರವಾದ ಸ್ಥಳ)';
@@ -256,6 +256,9 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'ಗ್ರಾಮ / ಪಂಚಾಯಿತಿ';
+
+  @override
+  String get hamletLocality => 'ಮಜರೆ / ಬಡಾವಣೆ';
 
   @override
   String get errorNetwork =>

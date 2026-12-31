@@ -52,7 +52,7 @@
   "stateField": "రాష్ట్రం",
   "districtLabel": "జిల్లా",
   "localityLabel": "నగరం / పట్టణం / గ్రామం",
-  "locationSource": "ప్రాంతాల జాబితా: భారత ప్రభుత్వ స్థానిక ప్రభుత్వ డైరెక్టరీ (LGD).",
+  "locationSource": "ప్రాంతాల జాబితా: భారత ప్రభుత్వ స్థానిక ప్రభుత్వ డైరెక్టరీ (LGD), Jal Jeevan Mission మరియు GeoNames (CC BY 4.0).",
   "addressLabel": "చిరునామా (ఖచ్చితమైన స్థలం)",
   "addressField": "చిరునామా",
   "pinCode": "PIN కోడ్",
@@ -80,6 +80,7 @@
   "noMatches": "సరిపోలేవి ఏవీ కనబడలేదు.",
   "cityTown": "నగరం / పట్టణం",
   "villagePanchayat": "గ్రామం / పంచాయతీ",
+  "hamletLocality": "పల్లె / ప్రాంతం",
 
   "errorNetwork": "AgriHire ను చేరుకోలేకపోయాం. ఇంటర్నెట్ కనెక్షన్ చూసుకుని మళ్లీ ప్రయత్నించండి.",
   "errorTimeout": "సర్వర్ స్పందించడానికి చాలా సమయం తీసుకుంటోంది. మళ్లీ ప్రయత్నించండి.",

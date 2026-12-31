@@ -52,7 +52,7 @@
   "stateField": "राज्य",
   "districtLabel": "जिल्हा",
   "localityLabel": "शहर / नगर / गाव",
-  "locationSource": "ठिकाणांची यादी: भारत सरकारची लोकल गव्हर्नमेंट डिरेक्टरी (LGD).",
+  "locationSource": "ठिकाणांची यादी: भारत सरकारची लोकल गव्हर्नमेंट डिरेक्टरी (LGD), Jal Jeevan Mission आणि GeoNames (CC BY 4.0).",
   "addressLabel": "पत्ता (अचूक ठिकाण)",
   "addressField": "पत्ता",
   "pinCode": "PIN कोड",
@@ -80,6 +80,7 @@
   "noMatches": "काहीही सापडले नाही.",
   "cityTown": "शहर / नगर",
   "villagePanchayat": "गाव / पंचायत",
+  "hamletLocality": "वाडी / वस्ती",
 
   "errorNetwork": "AgriHire शी संपर्क होऊ शकला नाही. इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
   "errorTimeout": "सर्व्हर उत्तर द्यायला खूप वेळ घेत आहे. कृपया पुन्हा प्रयत्न करा.",

@@ -52,7 +52,7 @@
   "stateField": "રાજ્ય",
   "districtLabel": "જિલ્લો",
   "localityLabel": "શહેર / નગર / ગામ",
-  "locationSource": "સ્થળોની યાદી: ભારત સરકારની લોકલ ગવર્નમેન્ટ ડિરેક્ટરી (LGD).",
+  "locationSource": "સ્થળોની યાદી: ભારત સરકારની લોકલ ગવર્નમેન્ટ ડિરેક્ટરી (LGD), Jal Jeevan Mission અને GeoNames (CC BY 4.0).",
   "addressLabel": "સરનામું (ચોક્કસ સ્થળ)",
   "addressField": "સરનામું",
   "pinCode": "PIN કોડ",
@@ -80,6 +80,7 @@
   "noMatches": "કંઈ મળ્યું નહીં.",
   "cityTown": "શહેર / નગર",
   "villagePanchayat": "ગામ / પંચાયત",
+  "hamletLocality": "ફળિયું / વિસ્તાર",
 
   "errorNetwork": "AgriHire સાથે સંપર્ક થઈ શક્યો નહીં. ઇન્ટરનેટ કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.",
   "errorTimeout": "સર્વર જવાબ આપવામાં બહુ સમય લઈ રહ્યું છે. કૃપા કરીને ફરી પ્રયાસ કરો.",

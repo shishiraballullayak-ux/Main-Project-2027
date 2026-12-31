@@ -167,7 +167,7 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'ସ୍ଥାନ ତାଲିକା: ଭାରତ ସରକାରଙ୍କ ଲୋକାଲ୍ ଗଭର୍ଣ୍ଣମେଣ୍ଟ ଡାଇରେକ୍ଟୋରୀ (LGD)।';
+      'ସ୍ଥାନ ତାଲିକା: ଭାରତ ସରକାରଙ୍କ ଲୋକାଲ୍ ଗଭର୍ଣ୍ଣମେଣ୍ଟ ଡାଇରେକ୍ଟୋରୀ (LGD), Jal Jeevan Mission ଏବଂ GeoNames (CC BY 4.0)।';
 
   @override
   String get addressLabel => 'ଠିକଣା (ସଠିକ୍ ସ୍ଥାନ)';
@@ -256,6 +256,9 @@ class AppLocalizationsOr extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'ଗାଁ / ପଞ୍ଚାୟତ';
+
+  @override
+  String get hamletLocality => 'ସାହି / ଅଞ୍ଚଳ';
 
   @override
   String get errorNetwork =>

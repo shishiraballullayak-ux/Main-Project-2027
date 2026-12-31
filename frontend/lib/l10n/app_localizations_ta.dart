@@ -167,7 +167,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'இடங்களின் பட்டியல்: இந்திய அரசின் உள்ளாட்சி அடைவு (LGD).';
+      'இடங்களின் பட்டியல்: இந்திய அரசின் உள்ளாட்சி அடைவு (LGD), Jal Jeevan Mission மற்றும் GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'முகவரி (சரியான இடம்)';
@@ -261,6 +261,9 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'கிராமம் / ஊராட்சி';
+
+  @override
+  String get hamletLocality => 'குக்கிராமம் / பகுதி';
 
   @override
   String get errorNetwork =>

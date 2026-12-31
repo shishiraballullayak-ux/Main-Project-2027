@@ -167,7 +167,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'مقامات کی فہرست: حکومت ہند کی لوکل گورنمنٹ ڈائرکٹری (LGD)۔';
+      'مقامات کی فہرست: حکومت ہند کی لوکل گورنمنٹ ڈائرکٹری (LGD)، Jal Jeevan Mission اور GeoNames (CC BY 4.0)۔';
 
   @override
   String get addressLabel => 'پتہ (صحیح مقام)';
@@ -256,6 +256,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'گاؤں / پنچایت';
+
+  @override
+  String get hamletLocality => 'بستی / محلہ';
 
   @override
   String get errorNetwork =>

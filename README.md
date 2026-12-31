@@ -39,16 +39,27 @@ All text is in `frontend/lib/l10n/app_<code>.arb`. Add new text to
 
 ## Location data
 
-State, district, city/town and village/panchayat lists are bundled in
-`frontend/assets/locations/`, sourced from the Government of India
-[Local Government Directory](https://lgdirectory.gov.in) through
-[ramSeraph/opendata](https://ramseraph.github.io/opendata/lgd/). To refresh
-them, run this from `frontend/`:
+State, district, city/town, village/panchayat and hamlet/locality lists are
+bundled in `frontend/assets/locations/`:
+
+- States, districts, cities and villages: Government of India
+  [Local Government Directory](https://lgdirectory.gov.in) through
+  [ramSeraph/opendata](https://ramseraph.github.io/opendata/lgd/).
+- Rural hamlets: Jal Jeevan Mission habitations through
+  [india-geodata](https://github.com/yashveeeeeeer/india-geodata).
+- Localities: post office names from [GeoNames](https://www.geonames.org)
+  postal codes, licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+To refresh them, run this from `frontend/`:
 
 ```
-pip install pyarrow
+pip install pyarrow certifi
 python tool/generate_location_data.py
 ```
+
+The habitation download is pinned by checksum in the script. Update
+`HABITATIONS_SHA256` when its source publishes a new file.
 
 ## Run locally
 1. Install Flutter and Node.js.

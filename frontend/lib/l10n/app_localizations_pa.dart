@@ -167,7 +167,7 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'ਥਾਵਾਂ ਦੀ ਸੂਚੀ: ਭਾਰਤ ਸਰਕਾਰ ਦੀ Local Government Directory (LGD)।';
+      'ਥਾਵਾਂ ਦੀ ਸੂਚੀ: ਭਾਰਤ ਸਰਕਾਰ ਦੀ Local Government Directory (LGD), Jal Jeevan Mission ਅਤੇ GeoNames (CC BY 4.0)।';
 
   @override
   String get addressLabel => 'ਪਤਾ (ਸਹੀ ਟਿਕਾਣਾ)';
@@ -256,6 +256,9 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'ਪਿੰਡ / ਪੰਚਾਇਤ';
+
+  @override
+  String get hamletLocality => 'ਢਾਣੀ / ਮੁਹੱਲਾ';
 
   @override
   String get errorNetwork =>

@@ -167,7 +167,7 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'સ્થળોની યાદી: ભારત સરકારની લોકલ ગવર્નમેન્ટ ડિરેક્ટરી (LGD).';
+      'સ્થળોની યાદી: ભારત સરકારની લોકલ ગવર્નમેન્ટ ડિરેક્ટરી (LGD), Jal Jeevan Mission અને GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'સરનામું (ચોક્કસ સ્થળ)';
@@ -255,6 +255,9 @@ class AppLocalizationsGu extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'ગામ / પંચાયત';
+
+  @override
+  String get hamletLocality => 'ફળિયું / વિસ્તાર';
 
   @override
   String get errorNetwork =>

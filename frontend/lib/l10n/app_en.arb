@@ -54,7 +54,7 @@
   "stateField": "State",
   "districtLabel": "District",
   "localityLabel": "City / Town / Village",
-  "locationSource": "Location list: Government of India Local Government Directory (LGD).",
+  "locationSource": "Location list: Government of India Local Government Directory (LGD), Jal Jeevan Mission and GeoNames (CC BY 4.0).",
   "addressLabel": "Address (exact location)",
   "addressField": "Address",
   "pinCode": "PIN code",
@@ -85,6 +85,7 @@
   "noMatches": "No matches found.",
   "cityTown": "City / Town",
   "villagePanchayat": "Village / Panchayat",
+  "hamletLocality": "Hamlet / Locality",
 
   "errorNetwork": "We could not reach AgriHire. Check your connection and retry.",
   "errorTimeout": "The server is taking too long to respond. Please retry.",

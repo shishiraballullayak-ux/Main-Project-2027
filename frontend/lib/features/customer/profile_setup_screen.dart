@@ -814,16 +814,15 @@ class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final option = filtered[index];
-                          final isCity = option.isCity;
+                          final type = switch (option.type) {
+                            LocalityType.city => l10n.cityTown,
+                            LocalityType.village => l10n.villagePanchayat,
+                            LocalityType.hamlet => l10n.hamletLocality,
+                            null => null,
+                          };
                           return ListTile(
                             title: Text(widget.labelOf(option)),
-                            subtitle: isCity == null
-                                ? null
-                                : Text(
-                                    isCity
-                                        ? l10n.cityTown
-                                        : l10n.villagePanchayat,
-                                  ),
+                            subtitle: type == null ? null : Text(type),
                             onTap: () => Navigator.of(context).pop(option),
                           );
                         },

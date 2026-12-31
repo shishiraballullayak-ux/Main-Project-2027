@@ -167,7 +167,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'ప్రాంతాల జాబితా: భారత ప్రభుత్వ స్థానిక ప్రభుత్వ డైరెక్టరీ (LGD).';
+      'ప్రాంతాల జాబితా: భారత ప్రభుత్వ స్థానిక ప్రభుత్వ డైరెక్టరీ (LGD), Jal Jeevan Mission మరియు GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'చిరునామా (ఖచ్చితమైన స్థలం)';
@@ -255,6 +255,9 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'గ్రామం / పంచాయతీ';
+
+  @override
+  String get hamletLocality => 'పల్లె / ప్రాంతం';
 
   @override
   String get errorNetwork =>

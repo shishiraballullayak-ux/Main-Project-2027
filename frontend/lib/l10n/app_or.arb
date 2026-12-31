@@ -52,7 +52,7 @@
   "stateField": "ରାଜ୍ୟ",
   "districtLabel": "ଜିଲ୍ଲା",
   "localityLabel": "ସହର / ନଗର / ଗାଁ",
-  "locationSource": "ସ୍ଥାନ ତାଲିକା: ଭାରତ ସରକାରଙ୍କ ଲୋକାଲ୍ ଗଭର୍ଣ୍ଣମେଣ୍ଟ ଡାଇରେକ୍ଟୋରୀ (LGD)।",
+  "locationSource": "ସ୍ଥାନ ତାଲିକା: ଭାରତ ସରକାରଙ୍କ ଲୋକାଲ୍ ଗଭର୍ଣ୍ଣମେଣ୍ଟ ଡାଇରେକ୍ଟୋରୀ (LGD), Jal Jeevan Mission ଏବଂ GeoNames (CC BY 4.0)।",
   "addressLabel": "ଠିକଣା (ସଠିକ୍ ସ୍ଥାନ)",
   "addressField": "ଠିକଣା",
   "pinCode": "PIN କୋଡ୍",
@@ -80,6 +80,7 @@
   "noMatches": "କିଛି ମିଳିଲା ନାହିଁ।",
   "cityTown": "ସହର / ନଗର",
   "villagePanchayat": "ଗାଁ / ପଞ୍ଚାୟତ",
+  "hamletLocality": "ସାହି / ଅଞ୍ଚଳ",
 
   "errorNetwork": "AgriHire ସହ ସଂଯୋଗ ହୋଇପାରିଲା ନାହିଁ। ଇଣ୍ଟରନେଟ୍ ସଂଯୋଗ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
   "errorTimeout": "ସର୍ଭର ଉତ୍ତର ଦେବାକୁ ବହୁତ ସମୟ ନେଉଛି। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",

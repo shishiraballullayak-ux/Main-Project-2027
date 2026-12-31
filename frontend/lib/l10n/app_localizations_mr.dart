@@ -167,7 +167,7 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'ठिकाणांची यादी: भारत सरकारची लोकल गव्हर्नमेंट डिरेक्टरी (LGD).';
+      'ठिकाणांची यादी: भारत सरकारची लोकल गव्हर्नमेंट डिरेक्टरी (LGD), Jal Jeevan Mission आणि GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'पत्ता (अचूक ठिकाण)';
@@ -255,6 +255,9 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'गाव / पंचायत';
+
+  @override
+  String get hamletLocality => 'वाडी / वस्ती';
 
   @override
   String get errorNetwork =>

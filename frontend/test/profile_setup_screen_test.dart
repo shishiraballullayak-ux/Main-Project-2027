@@ -91,6 +91,7 @@ void main() {
     await _tapVisible(tester, find.byKey(const ValueKey('district-empty')));
     await _tapVisible(tester, find.text('Ernakulam'));
     await _tapVisible(tester, find.byKey(const ValueKey('locality-empty')));
+    expect(find.text('Hamlet / Locality'), findsOneWidget);
     await _tapVisible(tester, find.text('Kochi'));
     await _enter(tester, 'name-field', 'Customer');
     await _enter(tester, 'address-line-field', '3 Test Street');
@@ -167,6 +168,7 @@ class _TestBundle extends CachingAssetBundle {
             '555': {
               'cities': ['Kochi'],
               'villages': ['Kumbalangi'],
+              'hamlets': ['Kallanchery'],
             },
           };
     return ByteData.sublistView(utf8.encode(jsonEncode(data)));

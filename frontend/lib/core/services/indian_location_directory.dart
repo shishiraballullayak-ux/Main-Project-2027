@@ -2,18 +2,20 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+enum LocalityType { city, village, hamlet }
+
 class IndianLocationOption {
   const IndianLocationOption({
     required this.code,
     required this.name,
-    this.isCity,
+    this.type,
   });
 
   final String code;
   final String name;
 
   /// Null for states and districts.
-  final bool? isCity;
+  final LocalityType? type;
 }
 
 class IndianLocationException implements Exception {
@@ -26,7 +28,8 @@ class IndianLocationException implements Exception {
 }
 
 /// States, districts, cities and villages bundled from the Local Government
-/// Directory. Regenerate with `tool/generate_location_data.py`.
+/// Directory, with hamlets and localities from Jal Jeevan Mission and GeoNames.
+/// Regenerate with `tool/generate_location_data.py`.
 class IndianLocationDirectory {
   IndianLocationDirectory({AssetBundle? bundle})
     : _bundle = bundle ?? rootBundle;
@@ -47,7 +50,8 @@ class IndianLocationDirectory {
     return _options(state['districts']);
   }
 
-  /// Cities and towns come first, followed by villages and panchayats.
+  /// Cities and towns come first, then villages and panchayats, then hamlets
+  /// and localities.
   Future<List<IndianLocationOption>> fetchLocalities({
     required String stateCode,
     required String districtCode,
@@ -55,10 +59,13 @@ class IndianLocationDirectory {
     final state = await _load(stateCode);
     final district = state[districtCode] as Map<String, dynamic>;
     return [
-      for (final name in (district['cities'] as List).cast<String>())
-        IndianLocationOption(code: name, name: name, isCity: true),
-      for (final name in (district['villages'] as List).cast<String>())
-        IndianLocationOption(code: name, name: name, isCity: false),
+      for (final (key, type) in const [
+        ('cities', LocalityType.city),
+        ('villages', LocalityType.village),
+        ('hamlets', LocalityType.hamlet),
+      ])
+        for (final name in (district[key] as List).cast<String>())
+          IndianLocationOption(code: name, name: name, type: type),
     ];
   }
 

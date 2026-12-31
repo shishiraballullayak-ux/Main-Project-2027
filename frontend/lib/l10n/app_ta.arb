@@ -52,7 +52,7 @@
   "stateField": "மாநிலம்",
   "districtLabel": "மாவட்டம்",
   "localityLabel": "நகரம் / ஊர் / கிராமம்",
-  "locationSource": "இடங்களின் பட்டியல்: இந்திய அரசின் உள்ளாட்சி அடைவு (LGD).",
+  "locationSource": "இடங்களின் பட்டியல்: இந்திய அரசின் உள்ளாட்சி அடைவு (LGD), Jal Jeevan Mission மற்றும் GeoNames (CC BY 4.0).",
   "addressLabel": "முகவரி (சரியான இடம்)",
   "addressField": "முகவரி",
   "pinCode": "PIN குறியீடு",
@@ -80,6 +80,7 @@
   "noMatches": "பொருத்தமானவை எதுவும் இல்லை.",
   "cityTown": "நகரம் / ஊர்",
   "villagePanchayat": "கிராமம் / ஊராட்சி",
+  "hamletLocality": "குக்கிராமம் / பகுதி",
 
   "errorNetwork": "AgriHire-ஐத் தொடர்புகொள்ள முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
   "errorTimeout": "சர்வர் பதிலளிக்க அதிக நேரம் எடுக்கிறது. மீண்டும் முயலவும்.",

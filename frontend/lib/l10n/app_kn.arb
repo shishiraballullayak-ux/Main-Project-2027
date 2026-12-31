@@ -52,7 +52,7 @@
   "stateField": "ರಾಜ್ಯ",
   "districtLabel": "ಜಿಲ್ಲೆ",
   "localityLabel": "ನಗರ / ಪಟ್ಟಣ / ಗ್ರಾಮ",
-  "locationSource": "ಸ್ಥಳಗಳ ಪಟ್ಟಿ: ಭಾರತ ಸರ್ಕಾರದ ಸ್ಥಳೀಯ ಸರ್ಕಾರಿ ಡೈರೆಕ್ಟರಿ (LGD).",
+  "locationSource": "ಸ್ಥಳಗಳ ಪಟ್ಟಿ: ಭಾರತ ಸರ್ಕಾರದ ಸ್ಥಳೀಯ ಸರ್ಕಾರಿ ಡೈರೆಕ್ಟರಿ (LGD), Jal Jeevan Mission ಮತ್ತು GeoNames (CC BY 4.0).",
   "addressLabel": "ವಿಳಾಸ (ನಿಖರವಾದ ಸ್ಥಳ)",
   "addressField": "ವಿಳಾಸ",
   "pinCode": "PIN ಕೋಡ್",
@@ -80,6 +80,7 @@
   "noMatches": "ಹೊಂದುವ ಯಾವುದೂ ಸಿಗಲಿಲ್ಲ.",
   "cityTown": "ನಗರ / ಪಟ್ಟಣ",
   "villagePanchayat": "ಗ್ರಾಮ / ಪಂಚಾಯಿತಿ",
+  "hamletLocality": "ಮಜರೆ / ಬಡಾವಣೆ",
 
   "errorNetwork": "AgriHire ತಲುಪಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "errorTimeout": "ಸರ್ವರ್ ಪ್ರತಿಕ್ರಿಯಿಸಲು ತುಂಬಾ ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",

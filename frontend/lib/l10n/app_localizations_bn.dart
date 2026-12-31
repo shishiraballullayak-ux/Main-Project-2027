@@ -166,7 +166,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'জায়গার তালিকা: ভারত সরকারের Local Government Directory (LGD)।';
+      'জায়গার তালিকা: ভারত সরকারের Local Government Directory (LGD), Jal Jeevan Mission এবং GeoNames (CC BY 4.0)।';
 
   @override
   String get addressLabel => 'ঠিকানা (সঠিক অবস্থান)';
@@ -255,6 +255,9 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'গ্রাম / পঞ্চায়েত';
+
+  @override
+  String get hamletLocality => 'পাড়া / এলাকা';
 
   @override
   String get errorNetwork =>

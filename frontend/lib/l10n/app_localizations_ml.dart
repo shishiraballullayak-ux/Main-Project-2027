@@ -167,7 +167,7 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get locationSource =>
-      'സ്ഥലങ്ങളുടെ പട്ടിക: ഭാരത സർക്കാരിന്റെ ലോക്കൽ ഗവൺമെന്റ് ഡയറക്ടറി (LGD).';
+      'സ്ഥലങ്ങളുടെ പട്ടിക: ഭാരത സർക്കാരിന്റെ ലോക്കൽ ഗവൺമെന്റ് ഡയറക്ടറി (LGD), Jal Jeevan Mission, GeoNames (CC BY 4.0).';
 
   @override
   String get addressLabel => 'വിലാസം (കൃത്യമായ സ്ഥലം)';
@@ -259,6 +259,9 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get villagePanchayat => 'ഗ്രാമം / പഞ്ചായത്ത്';
+
+  @override
+  String get hamletLocality => 'ഊര് / പ്രദേശം';
 
   @override
   String get errorNetwork =>

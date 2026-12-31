@@ -52,7 +52,7 @@
   "stateField": "ৰাজ্য",
   "districtLabel": "জিলা",
   "localityLabel": "চহৰ / নগৰ / গাঁও",
-  "locationSource": "স্থানৰ তালিকা: ভাৰত চৰকাৰৰ Local Government Directory (LGD)।",
+  "locationSource": "স্থানৰ তালিকা: ভাৰত চৰকাৰৰ Local Government Directory (LGD), Jal Jeevan Mission আৰু GeoNames (CC BY 4.0)।",
   "addressLabel": "ঠিকনা (সঠিক অৱস্থান)",
   "addressField": "ঠিকনা",
   "pinCode": "PIN ক’ড",
@@ -80,6 +80,7 @@
   "noMatches": "একো পোৱা নগ’ল।",
   "cityTown": "চহৰ / নগৰ",
   "villagePanchayat": "গাঁও / পঞ্চায়ত",
+  "hamletLocality": "চুবুৰি / এলেকা",
 
   "errorNetwork": "AgriHire-ৰ সৈতে সংযোগ কৰিব পৰা নগ’ল। ইণ্টাৰনেট সংযোগ চাই পুনৰ চেষ্টা কৰক।",
   "errorTimeout": "ছাৰ্ভাৰে উত্তৰ দিবলৈ বেছি সময় লৈছে। অনুগ্ৰহ কৰি পুনৰ চেষ্টা কৰক।",

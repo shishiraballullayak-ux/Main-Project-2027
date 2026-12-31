@@ -52,7 +52,7 @@
   "stateField": "ਰਾਜ",
   "districtLabel": "ਜ਼ਿਲ੍ਹਾ",
   "localityLabel": "ਸ਼ਹਿਰ / ਕਸਬਾ / ਪਿੰਡ",
-  "locationSource": "ਥਾਵਾਂ ਦੀ ਸੂਚੀ: ਭਾਰਤ ਸਰਕਾਰ ਦੀ Local Government Directory (LGD)।",
+  "locationSource": "ਥਾਵਾਂ ਦੀ ਸੂਚੀ: ਭਾਰਤ ਸਰਕਾਰ ਦੀ Local Government Directory (LGD), Jal Jeevan Mission ਅਤੇ GeoNames (CC BY 4.0)।",
   "addressLabel": "ਪਤਾ (ਸਹੀ ਟਿਕਾਣਾ)",
   "addressField": "ਪਤਾ",
   "pinCode": "PIN ਕੋਡ",
@@ -80,6 +80,7 @@
   "noMatches": "ਕੁਝ ਨਹੀਂ ਲੱਭਿਆ।",
   "cityTown": "ਸ਼ਹਿਰ / ਕਸਬਾ",
   "villagePanchayat": "ਪਿੰਡ / ਪੰਚਾਇਤ",
+  "hamletLocality": "ਢਾਣੀ / ਮੁਹੱਲਾ",
 
   "errorNetwork": "AgriHire ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   "errorTimeout": "ਸਰਵਰ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਸਮਾਂ ਲੈ ਰਿਹਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",

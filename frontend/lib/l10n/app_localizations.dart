@@ -417,7 +417,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationSource.
   ///
   /// In en, this message translates to:
-  /// **'Location list: Government of India Local Government Directory (LGD).'**
+  /// **'Location list: Government of India Local Government Directory (LGD), Jal Jeevan Mission and GeoNames (CC BY 4.0).'**
   String get locationSource;
 
   /// No description provided for @addressLabel.
@@ -575,6 +575,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Village / Panchayat'**
   String get villagePanchayat;
+
+  /// No description provided for @hamletLocality.
+  ///
+  /// In en, this message translates to:
+  /// **'Hamlet / Locality'**
+  String get hamletLocality;
 
   /// No description provided for @errorNetwork.
   ///

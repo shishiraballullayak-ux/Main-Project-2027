@@ -52,7 +52,7 @@
   "stateField": "ریاست",
   "districtLabel": "ضلع",
   "localityLabel": "شہر / قصبہ / گاؤں",
-  "locationSource": "مقامات کی فہرست: حکومت ہند کی لوکل گورنمنٹ ڈائرکٹری (LGD)۔",
+  "locationSource": "مقامات کی فہرست: حکومت ہند کی لوکل گورنمنٹ ڈائرکٹری (LGD)، Jal Jeevan Mission اور GeoNames (CC BY 4.0)۔",
   "addressLabel": "پتہ (صحیح مقام)",
   "addressField": "پتہ",
   "pinCode": "PIN کوڈ",
@@ -80,6 +80,7 @@
   "noMatches": "کوئی نتیجہ نہیں ملا۔",
   "cityTown": "شہر / قصبہ",
   "villagePanchayat": "گاؤں / پنچایت",
+  "hamletLocality": "بستی / محلہ",
 
   "errorNetwork": "AgriHire سے رابطہ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن دیکھیں اور دوبارہ کوشش کریں۔",
   "errorTimeout": "سرور جواب دینے میں بہت دیر لگا رہا ہے۔ براہ کرم دوبارہ کوشش کریں۔",
