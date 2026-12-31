@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/models/customer_account.dart';
+import '../../core/models/worker_application.dart';
 import '../../core/services/customer_api_client.dart';
+import '../../core/services/worker_api_client.dart';
 
 typedef CodeSentCallback = void Function(
   String verificationId,
@@ -116,8 +118,12 @@ class CustomerAuthService {
     );
   }
 
-  Future<CustomerSession> _withIdToken(
-    Future<CustomerSession> Function(String token) request,
+  Future<WorkerApplication> createWorkerSession() {
+    return _withIdToken(WorkerApiClient(_apiClient).createSession);
+  }
+
+  Future<T> _withIdToken<T>(
+    Future<T> Function(String token) request,
   ) async {
     final user = _requireCurrentUser();
     final token = await user.getIdToken();

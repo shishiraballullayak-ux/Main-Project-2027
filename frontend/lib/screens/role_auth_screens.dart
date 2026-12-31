@@ -1,39 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../features/worker/worker_apply_screen.dart';
+import '../features/worker/worker_login_screen.dart';
+import 'role_selection_screen.dart';
+
+const _forestGreen = Color(0xFF245C35);
 const _secondaryGreen = Color(0xFF4C8C45);
 const _background = Color(0xFFF7F9F4);
 const _mainText = Color(0xFF18251B);
 const _secondaryText = Color(0xFF788579);
 
+/// The "Worker Login" page with the Apply and Login options.
 class WorkerAuthScreen extends StatelessWidget {
   const WorkerAuthScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return const _RoleAuthPlaceholderScreen(
-      roleName: 'Worker',
-      icon: Icons.agriculture_rounded,
-      accent: _secondaryGreen,
-      heading: 'Welcome, worker',
-      description: 'Worker sign-in and registration will be connected here.',
-    );
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute<void>(builder: (_) => screen));
   }
-}
-
-class _RoleAuthPlaceholderScreen extends StatelessWidget {
-  const _RoleAuthPlaceholderScreen({
-    required this.roleName,
-    required this.icon,
-    required this.accent,
-    required this.heading,
-    required this.description,
-  });
-
-  final String roleName;
-  final IconData icon;
-  final Color accent;
-  final String heading;
-  final String description;
 
   @override
   Widget build(BuildContext context) {
@@ -42,20 +27,7 @@ class _RoleAuthPlaceholderScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _background,
         surfaceTintColor: Colors.transparent,
-        leading: IconButton(
-          tooltip: 'Back to role selection',
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-          color: _mainText,
-        ),
-        title: Text(
-          '$roleName account',
-          style: const TextStyle(
-            color: _mainText,
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
+        title: const Text('Worker Login'),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -67,22 +39,9 @@ class _RoleAuthPlaceholderScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: accent.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Icon(icon, color: accent, size: 32),
-                    ),
-                  ),
-                  const SizedBox(height: 25),
-                  Text(
-                    heading,
-                    style: const TextStyle(
+                  const Text(
+                    'Welcome, worker',
+                    style: TextStyle(
                       color: _mainText,
                       fontSize: 29,
                       fontWeight: FontWeight.w800,
@@ -90,44 +49,34 @@ class _RoleAuthPlaceholderScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 9),
-                  Text(
-                    description,
-                    style: const TextStyle(
+                  const Text(
+                    'Apply to become a verified worker, or log in once your '
+                    'application is approved.',
+                    style: TextStyle(
                       color: _secondaryText,
                       fontSize: 15,
                       height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFE7ECE3)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          color: accent,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 11),
-                        Expanded(
-                          child: Text(
-                            'This is the separate $roleName authentication entry point. '
-                            'Connect the existing sign-in flow here when it is available.',
-                            style: const TextStyle(
-                              color: _secondaryText,
-                              fontSize: 13,
-                              height: 1.45,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                  RoleSelectionCard(
+                    key: const ValueKey('worker-apply-card'),
+                    label: 'NEW WORKER',
+                    title: 'Apply',
+                    description: 'Register and book your verification date.',
+                    icon: Icons.assignment_outlined,
+                    accent: _secondaryGreen,
+                    onTap: () => _open(context, const WorkerApplyScreen()),
+                  ),
+                  const SizedBox(height: 12),
+                  RoleSelectionCard(
+                    key: const ValueKey('worker-login-card'),
+                    label: 'APPROVED WORKER',
+                    title: 'Login',
+                    description: 'Sign in with your mobile number and OTP.',
+                    icon: Icons.login_rounded,
+                    accent: _forestGreen,
+                    onTap: () => _open(context, const WorkerLoginScreen()),
                   ),
                 ],
               ),

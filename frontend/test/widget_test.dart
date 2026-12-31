@@ -92,7 +92,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(WorkerAuthScreen), findsOneWidget);
-    expect(find.text('Welcome, worker'), findsOneWidget);
+    expect(find.text('Worker Login'), findsOneWidget);
+    expect(find.text('Apply'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
   });
 
   testWidgets('rejects invalid Indian mobile numbers before requesting OTP', (

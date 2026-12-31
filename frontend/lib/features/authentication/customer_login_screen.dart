@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'customer_auth_service.dart';
 import 'otp_verification_screen.dart';
+import 'sign_in_role_store.dart';
 
 const _forestGreen = Color(0xFF245C35);
 const _secondaryText = Color(0xFF788579);
@@ -39,6 +40,8 @@ class _CustomerLoginScreenState extends State<CustomerLoginScreen> {
       _isSendingCode = true;
       _errorMessage = null;
     });
+
+    await SignInRoleStore.save(SignInRole.customer);
 
     await _authService.sendPhoneVerification(
       phoneNumber: '+91${_phoneController.text.trim()}',

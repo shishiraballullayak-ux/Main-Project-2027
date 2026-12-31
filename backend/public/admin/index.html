@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriHire Admin</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <form id="login" class="card" hidden>
+    <h1>AgriHire Admin</h1>
+    <label>Email <input name="email" type="email" autocomplete="username" required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" role="alert"></p>
+    <button type="submit">Sign in</button>
+  </form>
+
+  <main id="dashboard" hidden>
+    <header>
+      <h1>Worker applications</h1>
+      <button id="refresh" class="secondary">Refresh</button>
+      <button id="logout" class="secondary">Sign out</button>
+    </header>
+    <nav id="tabs"></nav>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Search name, mobile, application no. or district">
+      <label>Verification date <input id="date" type="date"></label>
+    </div>
+    <p id="notice" class="error" role="alert"></p>
+    <section id="list"></section>
+  </main>
+
+  <dialog id="slot-dialog">
+    <form method="dialog">
+      <h2>Slot allocation message</h2>
+      <p class="who"></p>
+      <label>Venue <textarea name="venue" maxlength="300" required></textarea></label>
+      <label>Time <input name="time" maxlength="100" placeholder="10:00 AM" required></label>
+      <label>Documents to bring <textarea name="documents" maxlength="500" required></textarea></label>
+      <div class="actions">
+        <button value="ok">Send slot message</button>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reject-dialog">
+    <form method="dialog">
+      <h2>Reject application</h2>
+      <p class="who"></p>
+      <label>Reason (sent to the worker) <textarea name="reason" maxlength="300" required></textarea></label>
+      <div class="actions">
+        <button value="ok" class="danger">Reject</button>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="message-dialog">
+    <form method="dialog">
+      <h2>Message to worker</h2>
+      <p class="hint"></p>
+      <pre></pre>
+      <div class="actions">
+        <span class="send-links actions"></span>
+        <button value="cancel" class="secondary">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>

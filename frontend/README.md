@@ -106,4 +106,11 @@ idempotently returns or creates the customer's MongoDB account and permanent
 customer API. If the API is offline after sign-in, the app keeps the Firebase
 session and shows a retry screen rather than signing the customer out.
 
+## Worker account flow
+
+Workers apply without signing in (`POST /api/worker/applications`). Once the
+admin approves them, **Login** verifies their number with Firebase OTP and
+`POST /api/worker/session` returns the account. Because customers and workers
+share Firebase phone sign-in, the app remembers which login screen was used.
+
 Run Flutter widget tests with `flutter test` and backend tests with `npm test`.

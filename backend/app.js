@@ -1,12 +1,19 @@
+const path = require('node:path');
+
 const cors = require('cors');
 const express = require('express');
 const helmet = require('helmet');
 const mongoose = require('mongoose');
 
+const adminRoutes = require('./routes/admin');
 const customerRoutes = require('./routes/customer');
+const workerRoutes = require('./routes/worker');
 const { ApiError } = require('./errors');
 
 const app = express();
+
+// Render puts one proxy in front of the API; rate limits need the client IP.
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(cors());
@@ -18,7 +25,10 @@ app.get('/health', (request, response) => {
   response.json({ status: 'ok' });
 });
 
+app.use('/admin', express.static(path.join(__dirname, 'public', 'admin')));
+app.use('/api/admin', adminRoutes);
 app.use('/api/customer', customerRoutes);
+app.use('/api/worker', workerRoutes);
 
 app.use((request, response) => {
   response.status(404).json({
@@ -39,7 +49,7 @@ app.use((error, request, response, next) => {
   if (error instanceof mongoose.Error.ValidationError) {
     return response.status(400).json({
       error: 'invalid_request',
-      message: 'The submitted customer data is invalid.',
+      message: 'The submitted data is invalid.',
     });
   }
   if (error.code === 11000) {

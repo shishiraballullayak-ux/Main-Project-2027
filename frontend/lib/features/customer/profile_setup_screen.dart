@@ -243,7 +243,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
-      builder: (context) => _SearchableLocationPicker(
+      builder: (context) => SearchableLocationPicker(
         title: title,
         options: options,
         labelOf: labelOf ?? (option) => option.name,
@@ -716,12 +716,13 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   }
 }
 
-class _SearchableLocationPicker extends StatefulWidget {
-  const _SearchableLocationPicker({
+class SearchableLocationPicker extends StatefulWidget {
+  const SearchableLocationPicker({
     required this.title,
     required this.options,
     required this.labelOf,
     required this.allowCustom,
+    super.key,
   });
 
   final String title;
@@ -730,11 +731,11 @@ class _SearchableLocationPicker extends StatefulWidget {
   final bool allowCustom;
 
   @override
-  State<_SearchableLocationPicker> createState() =>
+  State<SearchableLocationPicker> createState() =>
       _SearchableLocationPickerState();
 }
 
-class _SearchableLocationPickerState extends State<_SearchableLocationPicker> {
+class _SearchableLocationPickerState extends State<SearchableLocationPicker> {
   final _searchController = TextEditingController();
 
   @override

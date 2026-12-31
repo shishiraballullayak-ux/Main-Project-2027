@@ -9,9 +9,11 @@ import '../../core/services/customer_api_client.dart';
 import '../../features/customer/customer_home_screen.dart';
 import '../../features/customer/get_started_screen.dart';
 import '../../features/customer/profile_setup_screen.dart';
+import '../../features/worker/worker_home_screen.dart';
 import '../../screens/role_selection_screen.dart';
 import '../../screens/splash_screen.dart';
 import 'customer_auth_service.dart';
+import 'sign_in_role_store.dart';
 
 const _forestGreen = Color(0xFF245C35);
 const _pageBackground = Color(0xFFF7F9F4);
@@ -34,6 +36,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
   bool _showIntro = false;
   bool _hasStartedProfileSetup = false;
   bool _isLoadingSession = false;
+  bool _isWorker = false;
 
   @override
   void initState() {
@@ -51,6 +54,7 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
     applyLanguage('en');
     setState(() {
       _user = user;
+      _isWorker = false;
       _showIntro = isFirstEvent && user == null;
       _session = null;
       _sessionError = null;
@@ -58,7 +62,20 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
       _hasStartedProfileSetup = false;
       _isLoadingSession = user != null;
     });
-    if (user != null) unawaited(_loadCustomerSession(user));
+    if (user != null) unawaited(_loadSession(user));
+  }
+
+  Future<void> _loadSession(User user) async {
+    final role = await SignInRoleStore.read();
+    if (!mounted || _user?.uid != user.uid) return;
+    if (role == SignInRole.worker) {
+      setState(() {
+        _isWorker = true;
+        _isLoadingSession = false;
+      });
+      return;
+    }
+    await _loadCustomerSession(user);
   }
 
   void _handleAuthStreamError(Object error) {
@@ -232,6 +249,12 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
           : const RoleSelectionScreen();
     }
     if (_isLoadingSession) return const _SessionLoadingScreen();
+    if (_isWorker) {
+      return WorkerHomeScreen(
+        key: ValueKey(user.uid),
+        authService: _authService,
+      );
+    }
 
     final sessionError = _sessionError;
     if (sessionError != null) {

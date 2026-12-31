@@ -43,7 +43,7 @@ class CustomerApiClient {
   final String _baseUrl;
 
   Future<CustomerSession> createOrGetSession(String idToken) async {
-    final response = await _request(
+    final response = await request(
       method: 'POST',
       path: '/api/customer/session',
       idToken: idToken,
@@ -73,7 +73,7 @@ class CustomerApiClient {
     };
     if (profileImage != null) body['profileImage'] = profileImage;
 
-    final response = await _request(
+    final response = await request(
       method: 'PUT',
       path: '/api/customer/profile',
       idToken: idToken,
@@ -86,7 +86,7 @@ class CustomerApiClient {
     required String idToken,
     required String language,
   }) async {
-    final response = await _request(
+    final response = await request(
       method: 'PUT',
       path: '/api/customer/language',
       idToken: idToken,
@@ -95,15 +95,16 @@ class CustomerApiClient {
     return CustomerSession.fromJson(response);
   }
 
-  Future<Map<String, dynamic>> _request({
+  /// Sends a JSON request; [idToken] is omitted for public endpoints.
+  Future<Map<String, dynamic>> request({
     required String method,
     required String path,
-    required String idToken,
+    String? idToken,
     Map<String, dynamic>? body,
   }) async {
     final uri = Uri.parse('$_baseUrl$path');
     final headers = <String, String>{
-      'authorization': 'Bearer $idToken',
+      if (idToken != null) 'authorization': 'Bearer $idToken',
       'accept': 'application/json',
       if (body != null) 'content-type': 'application/json',
     };

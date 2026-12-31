@@ -25,6 +25,46 @@ legal review.
 Profile photos are resized in the app (maximum 700 KB) and stored in MongoDB
 with the customer record, so Firebase Storage is not required.
 
+## Workers
+
+On the role screen, **I'm a Worker** opens **Worker Login** with two options:
+
+- **Apply:** name, mobile number, email (optional), age (18–65), state,
+  district, one or more work types, and a verification date. Dates are the next
+  30 days, Monday to Saturday, with at most 20 workers per day. One mobile
+  number can hold one application; rejected applicants can apply again.
+- **Login:** mobile number and Firebase OTP. Only approved workers get in.
+
+Work types are listed in `backend/models/WorkerApplication.js`.
+
+## Admin page
+
+Open `/admin` on the API server (locally `http://localhost:3000/admin`) and sign
+in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `backend/.env` or Render. Never
+commit them.
+
+| Status | Meaning | Admin actions |
+| --- | --- | --- |
+| INITIATED | Worker submitted the form | Initiate & send slot message, Reject |
+| PENDING | Slot message sent, awaiting verification | Approve, Change slot details, Reject |
+| APPROVED | Verified; the worker can log in | |
+| REJECTED | Not approved; the reason is sent | |
+
+### Worker messages
+
+Each status change prepares a message. Without setup, the admin page offers
+**WhatsApp** and **SMS app** buttons with the text filled in. To send SMS
+automatically, use the free, open-source [SMSGate](https://sms-gate.app) app,
+which sends from an Android phone's own SIM (your plan's SMS charges and daily
+limit apply):
+
+1. Install SMSGate on the phone and allow the SMS permission.
+2. Turn on **Cloud Server** and start the service.
+3. Copy the username and password shown in the app into `SMSGATE_USERNAME` and
+   `SMSGATE_PASSWORD`, then restart the API.
+
+In Cloud mode, messages and phone numbers pass through SMSGate's server.
+
 ## Languages
 
 After login, customers can use English, Hindi, Kannada, Malayalam, Tamil,
@@ -80,6 +120,9 @@ commit them:
 - `FIREBASE_PROJECT_ID`: the Firebase project used by the app.
 - `FIREBASE_SERVICE_ACCOUNT_JSON`: the complete Firebase Admin service-account
   JSON. Keep this credential private.
+- `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the sign-in for the admin page at
+  `https://<api-service>.onrender.com/admin`. Use a long password in production.
+- `SMSGATE_USERNAME` and `SMSGATE_PASSWORD`: optional, for automatic SMS.
 
 Allow the API service's outbound IP addresses in MongoDB Atlas **Network
 Access**. Render supplies `PORT` to the backend. The Flutter site build uses
