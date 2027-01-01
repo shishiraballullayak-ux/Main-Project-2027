@@ -35,6 +35,10 @@ HABITATIONS_URL = (
 HABITATIONS_SHA256 = "4480fe9a48756708ce27c659366f7a7cfa9a890a1fadf9a3a4c553c13783119f"
 POSTAL_URL = "https://download.geonames.org/export/zip/IN.zip"
 OUTPUT = Path(__file__).resolve().parent.parent / "assets" / "locations"
+# The admin page's district list, for adding verification venues.
+ADMIN_OUTPUT = (
+    Path(__file__).resolve().parents[2] / "backend" / "public" / "admin" / "districts.json"
+)
 
 # Urban local bodies that the LGD coverage report does not map to a district.
 UNMAPPED_URBAN_BODIES = {
@@ -263,6 +267,18 @@ def main():
             }
         write_json(OUTPUT / f"{state['state_code']}.json", localities)
     write_json(OUTPUT / "index.json", {"states": index})
+    write_json(
+        ADMIN_OUTPUT,
+        {
+            "states": [
+                {
+                    "name": s["name"],
+                    "districts": [{"name": d["name"]} for d in s["districts"]],
+                }
+                for s in index
+            ]
+        },
+    )
 
     print(
         f"{len(index)} states/UTs, {len(districts)} districts, "

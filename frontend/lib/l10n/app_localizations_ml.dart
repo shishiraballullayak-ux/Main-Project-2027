@@ -284,6 +284,13 @@ class AppLocalizationsMl extends AppLocalizations {
       'ഈ ഉപഭോക്തൃ അക്കൗണ്ട് താൽക്കാലികമായി തടഞ്ഞിരിക്കുന്നു.';
 
   @override
+  String get errorStateUnavailable => 'AgriHire ഈ സംസ്ഥാനത്ത് ഇതുവരെ ലഭ്യമല്ല.';
+
+  @override
+  String get accountOnHold =>
+      'നിങ്ങളുടെ അക്കൗണ്ട് ഹോൾഡിലാണ്. കാണാം, പക്ഷേ മാറ്റങ്ങൾ വരുത്താനാവില്ല. AgriHire പിന്തുണയുമായി ബന്ധപ്പെടുക.';
+
+  @override
   String get errorInvalidDetails =>
       'ചില വിവരങ്ങൾ ശരിയല്ല. അവ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.';
 

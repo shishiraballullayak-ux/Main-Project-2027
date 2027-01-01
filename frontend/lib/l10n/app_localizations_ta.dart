@@ -286,6 +286,14 @@ class AppLocalizationsTa extends AppLocalizations {
       'இந்த வாடிக்கையாளர் கணக்கு தற்காலிகமாக நிறுத்தப்பட்டுள்ளது.';
 
   @override
+  String get errorStateUnavailable =>
+      'AgriHire இந்த மாநிலத்தில் இன்னும் கிடைக்கவில்லை.';
+
+  @override
+  String get accountOnHold =>
+      'உங்கள் கணக்கு நிறுத்தி வைக்கப்பட்டுள்ளது. பார்க்கலாம், ஆனால் மாற்றங்கள் செய்ய முடியாது. AgriHire உதவியைத் தொடர்பு கொள்ளவும்.';
+
+  @override
   String get errorInvalidDetails =>
       'சில விவரங்கள் சரியாக இல்லை. சரிபார்த்து மீண்டும் முயலவும்.';
 

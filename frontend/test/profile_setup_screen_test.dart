@@ -87,6 +87,8 @@ void main() {
     expect(find.text('Remove photo'), findsNothing);
 
     await _tapVisible(tester, find.byKey(const ValueKey('state-empty')));
+    // Disabled states are not offered.
+    expect(find.text('Karnataka'), findsNothing);
     await _tapVisible(tester, find.text('Kerala'));
     await _tapVisible(tester, find.byKey(const ValueKey('district-empty')));
     await _tapVisible(tester, find.text('Ernakulam'));
@@ -162,6 +164,7 @@ class _TestBundle extends CachingAssetBundle {
                   {'code': '555', 'name': 'Ernakulam'},
                 ],
               },
+              {'code': '29', 'name': 'Karnataka', 'districts': []},
             ],
           }
         : {
@@ -191,6 +194,9 @@ class _TestCustomerAuthService implements CustomerAuthService {
   String? savedDistrict;
   String? savedLocation;
   String? savedProfileImage;
+
+  @override
+  Future<Set<String>> fetchEnabledStates() async => {'Kerala'};
 
   @override
   Future<CustomerSession> saveCustomerProfile({

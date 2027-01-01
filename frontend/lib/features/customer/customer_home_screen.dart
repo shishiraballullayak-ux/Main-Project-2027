@@ -88,6 +88,13 @@ class CustomerHomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 18),
+                  if (account.accountStatus == 'held') ...[
+                    Text(
+                      l10n.accountOnHold,
+                      style: const TextStyle(color: Color(0xFFB3261E)),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   Text(
                     greetingName.isEmpty
                         ? l10n.hello

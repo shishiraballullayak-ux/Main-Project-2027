@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,7 @@ import '../../core/models/worker_application.dart';
 import '../../core/services/customer_api_client.dart';
 import '../../core/services/indian_location_directory.dart';
 import '../../core/services/worker_api_client.dart';
+import '../authentication/customer_auth_service.dart';
 import '../customer/profile_setup_screen.dart' show SearchableLocationPicker;
 
 const _forestGreen = Color(0xFF245C35);
@@ -13,10 +15,20 @@ const _mainText = Color(0xFF18251B);
 const _errorRed = Color(0xFFB3261E);
 
 class WorkerApplyScreen extends StatefulWidget {
-  const WorkerApplyScreen({this.apiClient, this.locationDirectory, super.key});
+  const WorkerApplyScreen({
+    this.apiClient,
+    this.locationDirectory,
+    this.worker,
+    this.authService,
+    super.key,
+  }) : assert(worker == null || authService != null);
 
   final WorkerApiClient? apiClient;
   final IndianLocationDirectory? locationDirectory;
+
+  /// Set when an approved worker applies to be verified for more works.
+  final WorkerApplication? worker;
+  final CustomerAuthService? authService;
 
   @override
   State<WorkerApplyScreen> createState() => _WorkerApplyScreenState();
@@ -24,24 +36,29 @@ class WorkerApplyScreen extends StatefulWidget {
 
 class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
   late final _api = widget.apiClient ?? WorkerApiClient();
-  late final _locations =
-      widget.locationDirectory ?? IndianLocationDirectory();
+  late final _locations = widget.locationDirectory ?? IndianLocationDirectory();
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
   final _age = TextEditingController();
+  late final _pinCode = TextEditingController(text: widget.worker?.pinCode);
   final Set<String> _workTypes = {};
 
   WorkerApplyOptions? _options;
   List<IndianLocationOption> _states = const [];
   IndianLocationOption? _state;
   IndianLocationOption? _district;
+  SlotDates? _slots;
+  int _slotRequest = 0;
+  String? _slotError;
   String? _date;
   String? _loadError;
   String? _errorMessage;
   bool _isSubmitting = false;
   WorkerApplication? _submitted;
+
+  bool get _moreWork => widget.worker != null;
 
   @override
   void initState() {
@@ -55,19 +72,25 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
     _phone.dispose();
     _email.dispose();
     _age.dispose();
+    _pinCode.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
     setState(() => _loadError = null);
     try {
-      final states = await _locations.fetchStates();
+      final enabled = await _api.fetchEnabledStates();
+      final states = [
+        for (final state in await _locations.fetchStates())
+          if (enabled.contains(state.name)) state,
+      ];
       final options = await _api.fetchApplyOptions();
       if (!mounted) return;
       setState(() {
         _states = states;
         _options = options;
       });
+      await _restoreDistrict();
     } on CustomerApiException catch (error) {
       _showLoadError(error.message);
     } on IndianLocationException catch (error) {
@@ -79,6 +102,60 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
 
   void _showLoadError(String message) {
     if (mounted) setState(() => _loadError = message);
+  }
+
+  // Starts from the worker's profile; another district can still be picked.
+  Future<void> _restoreDistrict() async {
+    final worker = widget.worker;
+    if (worker == null) return;
+    IndianLocationOption? named(
+      List<IndianLocationOption> options,
+      String name,
+    ) => options
+        .where((o) => o.name.toLowerCase() == name.trim().toLowerCase())
+        .firstOrNull;
+
+    final state = named(_states, worker.state);
+    if (state == null) return;
+    final districts = await _locations.fetchDistricts(state.code);
+    if (!mounted) return;
+    setState(() {
+      _state = state;
+      _district = named(districts, worker.district);
+    });
+  }
+
+  /// Open dates depend on the district and on how many works are selected.
+  Future<void> _loadSlots() async {
+    final request = ++_slotRequest;
+    setState(() {
+      _slots = null;
+      _slotError = null;
+    });
+    final district = _district;
+    if (district == null || _workTypes.isEmpty) return;
+    try {
+      final slots = await _api.fetchSlots(
+        state: _state!.name,
+        district: district.name,
+        workCount: _workTypes.length,
+      );
+      if (!mounted || request != _slotRequest) return;
+      setState(() {
+        _slots = slots;
+        if (!slots.dates.any((d) => d.date == _date && d.available)) {
+          _date = null;
+        }
+      });
+    } on CustomerApiException catch (error) {
+      if (mounted && request == _slotRequest) {
+        setState(() => _slotError = error.message);
+      }
+    } on FormatException {
+      if (mounted && request == _slotRequest) {
+        setState(() => _slotError = 'Could not load dates. Please retry.');
+      }
+    }
   }
 
   Future<IndianLocationOption?> _pick(
@@ -105,6 +182,7 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
       _state = state;
       _district = null;
     });
+    await _loadSlots();
   }
 
   Future<void> _pickDistrict() async {
@@ -115,6 +193,7 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
       final district = await _pick('Select district', districts);
       if (district == null || !mounted || _state != state) return;
       setState(() => _district = district);
+      await _loadSlots();
     } on IndianLocationException catch (error) {
       if (mounted) setState(() => _errorMessage = error.message);
     }
@@ -134,16 +213,25 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
 
     setState(() => _isSubmitting = true);
     try {
-      final application = await _api.apply(
-        name: _name.text.trim(),
-        phoneNumber: _phone.text,
-        email: _email.text.trim(),
-        age: int.parse(_age.text),
-        state: _state!.name,
-        district: _district!.name,
-        workTypes: _workTypes.toList(),
-        verificationDate: _date!,
-      );
+      final application = _moreWork
+          ? await widget.authService!.requestWorkerWork({
+              'state': _state!.name,
+              'district': _district!.name,
+              'pinCode': _pinCode.text,
+              'workTypes': _workTypes.toList(),
+              'verificationDate': _date!,
+            })
+          : await _api.apply(
+              name: _name.text.trim(),
+              phoneNumber: _phone.text,
+              email: _email.text.trim(),
+              age: int.parse(_age.text),
+              state: _state!.name,
+              district: _district!.name,
+              pinCode: _pinCode.text,
+              workTypes: _workTypes.toList(),
+              verificationDate: _date!,
+            );
       if (!mounted) return;
       setState(() => _submitted = application);
     } on CustomerApiException catch (error) {
@@ -153,10 +241,13 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
         _isSubmitting = false;
       });
       // Someone else took the last slot, so show the current availability.
-      if (error.code == 'date_full') {
-        setState(() => _date = null);
-        await _load();
-      }
+      if (error.code == 'date_full') await _loadSlots();
+    } on FirebaseAuthException {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Your sign-in could not be refreshed. Please retry.';
+        _isSubmitting = false;
+      });
     } on FormatException {
       if (!mounted) return;
       setState(() {
@@ -173,7 +264,7 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
       appBar: AppBar(
         backgroundColor: _background,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Apply as a worker'),
+        title: Text(_moreWork ? 'Apply for other works' : 'Apply as a worker'),
       ),
       body: SafeArea(child: _buildBody()),
     );
@@ -181,7 +272,9 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
 
   Widget _buildBody() {
     final submitted = _submitted;
-    if (submitted != null) return _ApplicationSubmitted(submitted);
+    if (submitted != null) {
+      return _ApplicationSubmitted(submitted, moreWork: _moreWork);
+    }
     final loadError = _loadError;
     if (loadError != null) {
       return Center(
@@ -213,55 +306,7 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _field(
-                  key: 'name',
-                  controller: _name,
-                  label: 'Name',
-                  maxLength: 100,
-                  validator: (value) =>
-                      value!.trim().isEmpty ? 'Enter your name.' : null,
-                ),
-                _field(
-                  key: 'phone',
-                  controller: _phone,
-                  label: 'Mobile number',
-                  prefix: '+91 ',
-                  maxLength: 10,
-                  keyboardType: TextInputType.phone,
-                  digitsOnly: true,
-                  validator: (value) =>
-                      RegExp(r'^[6-9]\d{9}$').hasMatch(value!)
-                      ? null
-                      : 'Enter a valid 10-digit Indian mobile number.',
-                ),
-                _field(
-                  key: 'email',
-                  controller: _email,
-                  label: 'Email (optional)',
-                  maxLength: 254,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: (value) =>
-                      value!.trim().isEmpty ||
-                          RegExp(
-                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                          ).hasMatch(value.trim())
-                      ? null
-                      : 'Enter a valid email address.',
-                ),
-                _field(
-                  key: 'age',
-                  controller: _age,
-                  label: 'Age',
-                  maxLength: 2,
-                  keyboardType: TextInputType.number,
-                  digitsOnly: true,
-                  validator: (value) {
-                    final age = int.tryParse(value!) ?? 0;
-                    return age >= 18 && age <= 65
-                        ? null
-                        : 'Age must be between 18 and 65.';
-                  },
-                ),
+                if (!_moreWork) ..._personalFields(),
                 _selector(
                   label: 'State',
                   value: _state?.name,
@@ -272,43 +317,48 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
                   value: _district?.name,
                   onTap: _state == null ? null : _pickDistrict,
                 ),
+                _field(
+                  key: 'pin',
+                  controller: _pinCode,
+                  label: 'PIN code (to find the nearest venue)',
+                  maxLength: 6,
+                  keyboardType: TextInputType.number,
+                  digitsOnly: true,
+                  validator: (value) => RegExp(r'^\d{6}$').hasMatch(value!)
+                      ? null
+                      : 'Enter a six-digit PIN.',
+                ),
                 _heading('Work you can do (select one or more)'),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final type in options.workTypes)
-                      FilterChip(
-                        label: Text(type),
-                        selected: _workTypes.contains(type),
-                        onSelected: (selected) => setState(() {
-                          selected
-                              ? _workTypes.add(type)
-                              : _workTypes.remove(type);
-                        }),
-                      ),
+                      if (!(widget.worker?.workTypes.contains(type) ?? false))
+                        FilterChip(
+                          label: Text(type),
+                          selected: _workTypes.contains(type),
+                          onSelected: (selected) {
+                            setState(() {
+                              selected
+                                  ? _workTypes.add(type)
+                                  : _workTypes.remove(type);
+                            });
+                            _loadSlots();
+                          },
+                        ),
                   ],
                 ),
                 const SizedBox(height: 18),
-                _heading('Verification date (20 workers per day)'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final option in options.dates)
-                      ChoiceChip(
-                        key: ValueKey('date-${option.date}'),
-                        label: Text(
-                          '${_formatDate(context, option.date)} · '
-                          '${option.remaining == 0 ? 'Full' : '${option.remaining} left'}',
-                        ),
-                        selected: _date == option.date,
-                        onSelected: option.remaining == 0
-                            ? null
-                            : (_) => setState(() => _date = option.date),
-                      ),
-                  ],
+                _heading('Verification date'),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Text(
+                    'Each work takes 20 minutes. Your venue and time are '
+                    'allotted automatically.',
+                  ),
                 ),
+                _dates(),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 14),
                   Text(
@@ -333,6 +383,96 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  List<Widget> _personalFields() {
+    return [
+      _field(
+        key: 'name',
+        controller: _name,
+        label: 'Name',
+        maxLength: 100,
+        validator: (value) => value!.trim().isEmpty ? 'Enter your name.' : null,
+      ),
+      _field(
+        key: 'phone',
+        controller: _phone,
+        label: 'Mobile number',
+        prefix: '+91 ',
+        maxLength: 10,
+        keyboardType: TextInputType.phone,
+        digitsOnly: true,
+        validator: (value) => RegExp(r'^[6-9]\d{9}$').hasMatch(value!)
+            ? null
+            : 'Enter a valid 10-digit Indian mobile number.',
+      ),
+      _field(
+        key: 'email',
+        controller: _email,
+        label: 'Email (optional)',
+        maxLength: 254,
+        keyboardType: TextInputType.emailAddress,
+        validator: (value) =>
+            value!.trim().isEmpty ||
+                RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value.trim())
+            ? null
+            : 'Enter a valid email address.',
+      ),
+      _field(
+        key: 'age',
+        controller: _age,
+        label: 'Age',
+        maxLength: 2,
+        keyboardType: TextInputType.number,
+        digitsOnly: true,
+        validator: (value) {
+          final age = int.tryParse(value!) ?? 0;
+          return age >= 18 && age <= 65
+              ? null
+              : 'Age must be between 18 and 65.';
+        },
+      ),
+    ];
+  }
+
+  Widget _dates() {
+    if (_district == null || _workTypes.isEmpty) {
+      return const Text('Select your district and work to see open dates.');
+    }
+    if (_slotError != null) {
+      return Row(
+        children: [
+          Expanded(child: Text(_slotError!)),
+          TextButton(onPressed: _loadSlots, child: const Text('Retry')),
+        ],
+      );
+    }
+    final slots = _slots;
+    if (slots == null) return const Center(child: CircularProgressIndicator());
+    if (slots.venueCount == 0) {
+      return const Text(
+        'Verification booking is not open in this district yet.',
+        style: TextStyle(color: _errorRed),
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final option in slots.dates)
+          ChoiceChip(
+            key: ValueKey('date-${option.date}'),
+            label: Text(
+              '${_formatDate(context, option.date)}'
+              '${option.available ? '' : ' · Unavailable'}',
+            ),
+            selected: _date == option.date,
+            onSelected: option.available
+                ? (_) => setState(() => _date = option.date)
+                : null,
+          ),
+      ],
     );
   }
 
@@ -407,18 +547,19 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
 }
 
 String _formatDate(BuildContext context, String date) {
-  return MaterialLocalizations.of(
-    context,
-  ).formatMediumDate(DateTime.parse(date));
+  return MaterialLocalizations.of(context)
+      .formatMediumDate(DateTime.parse(date));
 }
 
 class _ApplicationSubmitted extends StatelessWidget {
-  const _ApplicationSubmitted(this.application);
+  const _ApplicationSubmitted(this.application, {required this.moreWork});
 
   final WorkerApplication application;
+  final bool moreWork;
 
   @override
   Widget build(BuildContext context) {
+    final booking = moreWork ? application.workRequest! : application.booking;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
@@ -443,22 +584,54 @@ class _ApplicationSubmitted extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               'Application number: ${application.applicationNumber}\n'
-              'Verification date: '
-              '${_formatDate(context, application.verificationDate)}\n'
-              'Status: ${application.status}\n\n'
-              'You will get a message on +91 '
-              '${application.phoneNumber.substring(3)} with the time and venue.',
+              'Status: ${booking.status}',
               textAlign: TextAlign.center,
               style: const TextStyle(height: 1.6),
             ),
+            const SizedBox(height: 14),
+            BookingDetails(booking),
+            const SizedBox(height: 14),
+            Text(
+              'AgriHire will send a confirmation message to '
+              '+91 ${application.phoneNumber.substring(3)}.',
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 22),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () => Navigator.of(context).pop(application),
               child: const Text('Done'),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The date, venue and time allotted to each work.
+class BookingDetails extends StatelessWidget {
+  const BookingDetails(this.booking, {super.key});
+
+  final SlotBooking booking;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          'Verification date: '
+          '${_formatDate(context, booking.verificationDate)}',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        if (booking.venue.isNotEmpty)
+          Text(booking.venue, textAlign: TextAlign.center),
+        for (final session in booking.sessions)
+          Text(
+            '${session.workType}: ${session.start} - ${session.end}',
+            textAlign: TextAlign.center,
+          ),
+      ],
     );
   }
 }

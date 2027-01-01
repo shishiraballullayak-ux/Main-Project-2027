@@ -279,6 +279,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorSuspended => 'This customer account is suspended.';
 
   @override
+  String get errorStateUnavailable =>
+      'AgriHire is not available in this state yet.';
+
+  @override
+  String get accountOnHold =>
+      'Your account is on hold. You can view it but not make changes. Contact AgriHire support.';
+
+  @override
   String get errorInvalidDetails =>
       'Some details are not valid. Check them and retry.';
 

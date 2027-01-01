@@ -281,6 +281,13 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಈ ಗ್ರಾಹಕ ಖಾತೆಯನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ಸ್ಥಗಿತಗೊಳಿಸಲಾಗಿದೆ.';
 
   @override
+  String get errorStateUnavailable => 'AgriHire ಈ ರಾಜ್ಯದಲ್ಲಿ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get accountOnHold =>
+      'ನಿಮ್ಮ ಖಾತೆಯನ್ನು ತಡೆಹಿಡಿಯಲಾಗಿದೆ. ನೀವು ನೋಡಬಹುದು, ಆದರೆ ಬದಲಾವಣೆ ಮಾಡಲಾಗುವುದಿಲ್ಲ. AgriHire ಬೆಂಬಲವನ್ನು ಸಂಪರ್ಕಿಸಿ.';
+
+  @override
   String get errorInvalidDetails =>
       'ಕೆಲವು ವಿವರಗಳು ಸರಿಯಾಗಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 

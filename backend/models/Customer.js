@@ -92,7 +92,7 @@ const customerSchema = new mongoose.Schema(
     },
     accountStatus: {
       type: String,
-      enum: ['active', 'suspended'],
+      enum: ['active', 'held', 'suspended'],
       default: 'active',
     },
   },

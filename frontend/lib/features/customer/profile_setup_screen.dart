@@ -102,7 +102,11 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       _stateLoadFailed = false;
     });
     try {
-      final states = await _locationDirectory.fetchStates();
+      final enabled = await widget.authService.fetchEnabledStates();
+      final states = [
+        for (final state in await _locationDirectory.fetchStates())
+          if (enabled.contains(state.name)) state,
+      ];
       if (!mounted) return;
       setState(() {
         _states = states;
@@ -116,12 +120,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
         await _selectState(savedState.first, restoreSavedDistrict: true);
       }
     } on IndianLocationException {
-      if (!mounted) return;
-      setState(() {
-        _stateLoadFailed = true;
-        _isLoadingStates = false;
-      });
+      _showStateLoadFailure();
+    } on CustomerApiException {
+      _showStateLoadFailure();
+    } on FormatException {
+      _showStateLoadFailure();
     }
+  }
+
+  void _showStateLoadFailure() {
+    if (!mounted) return;
+    setState(() {
+      _stateLoadFailed = true;
+      _isLoadingStates = false;
+    });
   }
 
   Future<void> _selectState(

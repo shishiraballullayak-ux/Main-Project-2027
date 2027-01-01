@@ -9,6 +9,7 @@ const adminRoutes = require('./routes/admin');
 const customerRoutes = require('./routes/customer');
 const workerRoutes = require('./routes/worker');
 const { ApiError } = require('./errors');
+const { enabledStates } = require('./services/stateService');
 
 const app = express();
 
@@ -19,10 +20,16 @@ app.use(helmet());
 app.use(cors());
 // The profile update carries the photo, so it needs a larger body limit.
 app.use('/api/customer/profile', express.json({ limit: '1mb' }));
+app.use('/api/worker/profile', express.json({ limit: '1mb' }));
 app.use(express.json({ limit: '32kb' }));
 
 app.get('/health', (request, response) => {
   response.json({ status: 'ok' });
+});
+
+// The app offers only these states.
+app.get('/api/states', async (request, response) => {
+  response.json({ states: await enabledStates() });
 });
 
 app.use('/admin', express.static(path.join(__dirname, 'public', 'admin')));

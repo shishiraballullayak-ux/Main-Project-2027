@@ -25,30 +25,83 @@ legal review.
 Profile photos are resized in the app (maximum 700 KB) and stored in MongoDB
 with the customer record, so Firebase Storage is not required.
 
+## States
+
+AgriHire opens in Kerala only. Admins enable or disable states in the **States**
+section of the admin page. Disabled states are hidden in the app, and existing
+workers and customers registered there are blocked until the state is enabled
+again.
+
 ## Workers
 
 On the role screen, **I'm a Worker** opens **Worker Login** with two options:
 
 - **Apply:** name, mobile number, email (optional), age (18–65), state,
-  district, one or more work types, and a verification date. Dates are the next
-  30 days, Monday to Saturday, with at most 20 workers per day. One mobile
+  district, PIN code, one or more work types, and a verification date. One mobile
   number can hold one application; rejected applicants can apply again.
 - **Login:** mobile number and Firebase OTP. Only approved workers get in.
 
 Work types are listed in `backend/models/WorkerApplication.js`.
 
+### Verification slots
+
+- Each work takes 20 minutes, from 9 AM to 6 PM with lunch from 1 to 2 PM, so a
+  venue can check 24 works a day.
+- A district has up to three venues, each with its own timetable. Admins add
+  them on the admin page; booking is closed in districts without one.
+- Slots are allotted automatically at the venue nearest to the worker's PIN code,
+  then at the next nearest one if the works do not fit before 6 PM. A date is
+  shown as unavailable when no venue has room.
+- Dates are the next 30 days, Monday to Saturday. Time left by a rejected or
+  deleted worker stays empty.
+
+The nearest venue is estimated from PIN code digits, not road distance. The admin
+page's district list, `backend/public/admin/districts.json`, is written by the
+location data script below.
+
+Approved workers see their application number as their worker ID. They can
+edit their profile, verify a new sign-in number by OTP, and save availability
+for today and future dates. Dates are interpreted in Indian time. The worker
+settings menu shares the customer language and information pages; newly added
+worker-specific screens are currently in English.
+After the first worker sign-in, the profile is tied to that Firebase identity.
+If the identity is deleted or replaced, support must resolve the link rather
+than transferring the profile based only on a recycled phone number.
+
+A worker's profile lists only verified works. **Apply for other works** books a
+new verification for the rest (one request at a time); the worker stays approved
+while waiting.
+
+Work, work history, payment history, notifications, and customer booking are
+coming soon. Availability is saved but is not yet visible to customers.
+There are no work assignments yet, so assigned-day locking is not implemented;
+the booking workflow must enforce that lock atomically before it is launched,
+and must show only workers whose account is `active`.
+
 ## Admin page
 
 Open `/admin` on the API server (locally `http://localhost:3000/admin`) and sign
 in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `backend/.env` or Render. Never
-commit them.
+commit them. It has four sections: Applications, Venues, Customers and States.
 
 | Status | Meaning | Admin actions |
 | --- | --- | --- |
-| INITIATED | Worker submitted the form | Initiate & send slot message, Reject |
-| PENDING | Slot message sent, awaiting verification | Approve, Change slot details, Reject |
-| APPROVED | Verified; the worker can log in | |
+| INITIATED | Worker submitted the form; a slot is already booked | Send confirmation, New date, Reject |
+| PENDING | Confirmation sent, awaiting verification | Approve the passed works, New date, Reject |
+| APPROVED | Verified; the worker can log in | Approve, reschedule or reject requests for more works |
 | REJECTED | Not approved; the reason is sent | |
+
+If a worker misses verification, **New date** books another automatic slot and
+sends the confirmation, without a fresh application. The missed time stays empty.
+
+Workers and customers can also be managed at any time:
+
+| Action | Effect |
+| --- | --- |
+| Hold | Can sign in and view, but cannot change anything |
+| Suspend | Cannot use the account |
+| Restore | Back to normal |
+| Delete | Permanently erased; the same number can register again |
 
 ### Worker messages
 

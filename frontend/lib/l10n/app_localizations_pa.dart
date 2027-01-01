@@ -280,6 +280,13 @@ class AppLocalizationsPa extends AppLocalizations {
   String get errorSuspended => 'ਇਹ ਗਾਹਕ ਖਾਤਾ ਮੁਅੱਤਲ ਹੈ।';
 
   @override
+  String get errorStateUnavailable => 'AgriHire ਅਜੇ ਇਸ ਰਾਜ ਵਿੱਚ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get accountOnHold =>
+      'ਤੁਹਾਡਾ ਖਾਤਾ ਹੋਲਡ \'ਤੇ ਹੈ। ਤੁਸੀਂ ਦੇਖ ਸਕਦੇ ਹੋ, ਪਰ ਬਦਲਾਅ ਨਹੀਂ ਕਰ ਸਕਦੇ। AgriHire ਸਹਾਇਤਾ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।';
+
+  @override
   String get errorInvalidDetails =>
       'ਕੁਝ ਜਾਣਕਾਰੀ ਸਹੀ ਨਹੀਂ ਹੈ। ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
 

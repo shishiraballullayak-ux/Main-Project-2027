@@ -3,6 +3,8 @@ const test = require('node:test');
 
 const auth = require('../middleware/firebaseCustomerAuth');
 const Customer = require('../models/Customer');
+const StateSettings = require('../models/StateSettings');
+StateSettings.findById = () => ({ lean: async () => null });
 
 // Stubbed before loading the app, which captures the middleware on require.
 auth.requireFirebaseCustomer = (req, res, next) => {

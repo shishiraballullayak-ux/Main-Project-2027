@@ -18,28 +18,33 @@ const input = {
   age: 30,
   state: 'Karnataka',
   district: 'Udupi',
+  pinCode: '576101',
   workTypes: ['Harvesting'],
   verificationDate: '2027-01-01',
 };
 
-function fakeModel({ previous = null, taken = [], collisions = 0 } = {}) {
-  const slots = [...taken];
-  let remainingCollisions = collisions;
+function fakeModel({ previous = null, failure } = {}) {
   return {
     findOne: async () => previous,
-    distinct: async () => slots,
     create: async (record) => {
-      if (remainingCollisions > 0) {
-        remainingCollisions -= 1;
-        slots.push(record.slotNumber);
-        throw Object.assign(new Error('duplicate'), {
-          code: 11000,
-          keyPattern: { verificationDate: 1, slotNumber: 1 },
-        });
-      }
+      if (failure) throw failure;
       return record;
     },
   };
+}
+
+function fakeReserve() {
+  const calls = { reserved: 0, released: 0 };
+  const reserve = async () => {
+    calls.reserved += 1;
+    return {
+      booking: { time: '9:00 AM - 9:20 AM' },
+      release: async () => {
+        calls.released += 1;
+      },
+    };
+  };
+  return { calls, reserve };
 }
 
 test('offers the next 30 days in India without Sundays', () => {
@@ -74,30 +79,49 @@ test('rejects under-age workers, unknown work and closed dates', () => {
   }
 });
 
-test('takes the next free slot, retrying when another worker wins it', async () => {
+test('books time before saving the application', async () => {
+  const { calls, reserve } = fakeReserve();
   const application = await createApplication(input, {
-    ApplicationModel: fakeModel({ taken: [1, 2], collisions: 1 }),
+    ApplicationModel: fakeModel(),
+    reserve,
   });
-  assert.equal(application.slotNumber, 4);
+  assert.equal(application.time, '9:00 AM - 9:20 AM');
   assert.equal(application.status, 'INITIATED');
   assert.match(application.applicationNumber, /^AGR-WRK-[A-Z0-9]{6}$/);
+  assert.deepEqual(calls, { reserved: 1, released: 0 });
 });
 
-test('closes a date after 20 workers', async () => {
-  const taken = Array.from({ length: 20 }, (_, index) => index + 1);
-  await assert.rejects(
-    createApplication(input, { ApplicationModel: fakeModel({ taken }) }),
-    { code: 'date_full' },
-  );
-});
-
-test('allows only one active application per mobile number', async () => {
+test('frees the booked time when the application cannot be saved', async () => {
+  const { calls, reserve } = fakeReserve();
+  const failure = Object.assign(new Error('duplicate'), {
+    code: 11000,
+    keyPattern: { phoneNumber: 1 },
+  });
   await assert.rejects(
     createApplication(input, {
-      ApplicationModel: fakeModel({ previous: { status: 'PENDING' } }),
+      ApplicationModel: fakeModel({ failure }),
+      reserve,
     }),
     { code: 'already_applied' },
   );
+  assert.deepEqual(calls, { reserved: 1, released: 1 });
+});
+
+test('allows only one active application per mobile number', async () => {
+  for (const previous of [
+    { status: 'PENDING' },
+    { status: 'REJECTED', accountStatus: 'suspended' },
+  ]) {
+    const { calls, reserve } = fakeReserve();
+    await assert.rejects(
+      createApplication(input, {
+        ApplicationModel: fakeModel({ previous }),
+        reserve,
+      }),
+      { code: 'already_applied' },
+    );
+    assert.equal(calls.reserved, 0);
+  }
 });
 
 test('sends through SMSGate only when it is configured', async () => {

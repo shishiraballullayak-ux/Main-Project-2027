@@ -112,6 +112,8 @@ class CustomerAuthService {
     );
   }
 
+  Future<Set<String>> fetchEnabledStates() => _apiClient.fetchEnabledStates();
+
   Future<CustomerSession> saveLanguage(String language) {
     return _withIdToken(
       (token) => _apiClient.updateLanguage(idToken: token, language: language),
@@ -122,9 +124,68 @@ class CustomerAuthService {
     return _withIdToken(WorkerApiClient(_apiClient).createSession);
   }
 
-  Future<T> _withIdToken<T>(
-    Future<T> Function(String token) request,
-  ) async {
+  Future<WorkerApplication> refreshWorkerSession() async {
+    final token = await _requireCurrentUser().getIdToken(true);
+    if (token == null || token.isEmpty) {
+      throw const CustomerApiException(
+        code: 'missing_firebase_token',
+        message: 'Your sign-in needs to be refreshed. Please retry.',
+        statusCode: 401,
+      );
+    }
+    return WorkerApiClient(_apiClient).createSession(token);
+  }
+
+  Future<WorkerApplication> updateWorker(
+    String path,
+    Map<String, dynamic> body,
+  ) {
+    return _withIdToken(
+      (token) => WorkerApiClient(_apiClient).update(token, path, body),
+    );
+  }
+
+  Future<WorkerApplication> requestWorkerWork(Map<String, dynamic> body) {
+    return _withIdToken(
+      (token) => WorkerApiClient(_apiClient).requestWork(token, body),
+    );
+  }
+
+  Future<void> verifyWorkerPhone({
+    required String phoneNumber,
+    required CodeSentCallback onCodeSent,
+    required void Function() onVerificationCompleted,
+    required PhoneAuthErrorCallback onVerificationFailed,
+  }) async {
+    try {
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phoneNumber,
+        verificationCompleted: (credential) async {
+          try {
+            await updateWorkerPhone(credential);
+            onVerificationCompleted();
+          } on FirebaseAuthException catch (error) {
+            onVerificationFailed(_phoneAuthError(error));
+          } on CustomerApiException catch (error) {
+            onVerificationFailed(error.message);
+          }
+        },
+        verificationFailed: (error) =>
+            onVerificationFailed(_phoneAuthError(error)),
+        codeSent: onCodeSent,
+        codeAutoRetrievalTimeout: (_) {},
+      );
+    } on FirebaseAuthException catch (error) {
+      onVerificationFailed(_phoneAuthError(error));
+    }
+  }
+
+  Future<void> updateWorkerPhone(PhoneAuthCredential credential) async {
+    final user = _requireCurrentUser();
+    await user.updatePhoneNumber(credential);
+  }
+
+  Future<T> _withIdToken<T>(Future<T> Function(String token) request) async {
     final user = _requireCurrentUser();
     final token = await user.getIdToken();
     if (token == null || token.isEmpty) {

@@ -279,6 +279,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get errorSuspended => 'এই গ্রাহক অ্যাকাউন্টটি স্থগিত করা হয়েছে।';
 
   @override
+  String get errorStateUnavailable => 'AgriHire এই রাজ্যে এখনও উপলব্ধ নয়।';
+
+  @override
+  String get accountOnHold =>
+      'আপনার অ্যাকাউন্টটি হোল্ডে আছে। আপনি দেখতে পারবেন, কিন্তু পরিবর্তন করতে পারবেন না। AgriHire সহায়তায় যোগাযোগ করুন।';
+
+  @override
   String get errorInvalidDetails =>
       'কিছু তথ্য সঠিক নয়। দেখে নিয়ে আবার চেষ্টা করুন।';
 

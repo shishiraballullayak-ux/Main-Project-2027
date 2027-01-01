@@ -92,6 +92,8 @@
   "errorInvalidResponse": "AgriHire returned an invalid response. Please retry.",
   "errorSessionExpired": "Your sign-in has expired. Please sign in again.",
   "errorSuspended": "This customer account is suspended.",
+  "errorStateUnavailable": "AgriHire is not available in this state yet.",
+  "accountOnHold": "Your account is on hold. You can view it but not make changes. Contact AgriHire support.",
   "errorInvalidDetails": "Some details are not valid. Check them and retry.",
   "errorGeneric": "Something went wrong. Please retry.",
 

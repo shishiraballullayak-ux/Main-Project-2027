@@ -5,6 +5,7 @@ const app = require('./app');
 const Customer = require('./models/Customer');
 const WorkerApplication = require('./models/WorkerApplication');
 const { connectWithRetry } = require('./services/mongoConnection');
+const { prepareSlotData } = require('./services/slotService');
 
 const port = Number(process.env.PORT) || 3000;
 const mongoUri = process.env.MONGODB_URI;
@@ -18,7 +19,7 @@ async function start() {
     mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 10000 }),
   );
   await Customer.init();
-  await WorkerApplication.init();
+  await prepareSlotData(WorkerApplication);
   app.listen(port, () => {
     console.log(`Agri Hire API listening on port ${port}`);
   });

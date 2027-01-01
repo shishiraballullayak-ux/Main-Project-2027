@@ -95,6 +95,16 @@ class CustomerApiClient {
     return CustomerSession.fromJson(response);
   }
 
+  /// The states where AgriHire operates; the rest are hidden.
+  Future<Set<String>> fetchEnabledStates() async {
+    final response = await request(method: 'GET', path: '/api/states');
+    final states = response['states'];
+    if (states is! List) {
+      throw const FormatException('Invalid state list');
+    }
+    return states.cast<String>().toSet();
+  }
+
   /// Sends a JSON request; [idToken] is omitted for public endpoints.
   Future<Map<String, dynamic>> request({
     required String method,

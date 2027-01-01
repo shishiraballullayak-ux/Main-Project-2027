@@ -107,4 +107,14 @@ async function requireFirebaseCustomer(req, res, next) {
   return next();
 }
 
-module.exports = { requireFirebaseCustomer };
+/** Signs a deleted account out. Failure must not stop the deletion. */
+async function revokeSignIn(uid) {
+  if (!uid) return;
+  try {
+    await getFirebaseAdminAuth().revokeRefreshTokens(uid);
+  } catch (error) {
+    console.error('Could not revoke a sign-in:', error.code || error.name);
+  }
+}
+
+module.exports = { requireFirebaseCustomer, revokeSignIn };

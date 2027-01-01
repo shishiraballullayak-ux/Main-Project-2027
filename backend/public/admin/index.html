@@ -17,18 +17,84 @@
 
   <main id="dashboard" hidden>
     <header>
-      <h1>Worker applications</h1>
+      <h1>AgriHire Admin</h1>
       <button id="refresh" class="secondary">Refresh</button>
       <button id="logout" class="secondary">Sign out</button>
     </header>
-    <nav id="tabs"></nav>
-    <div class="filters">
-      <input id="search" type="search" placeholder="Search name, mobile, application no. or district">
-      <label>Verification date <input id="date" type="date"></label>
-    </div>
+    <nav id="sections"></nav>
     <p id="notice" class="error" role="alert"></p>
-    <section id="list"></section>
+
+    <div id="applications-view">
+      <nav id="tabs"></nav>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search name, mobile, application no. or district">
+        <label>Verification date <input id="date" type="date"></label>
+      </div>
+      <section id="list"></section>
+    </div>
+
+    <div id="venues-view" hidden>
+      <p class="muted">Each district can have 3 venues. Booking is closed in a district until it has at least one.</p>
+      <button id="add-venue">Add venue</button>
+      <section id="venue-list"></section>
+    </div>
+
+    <div id="customers-view" hidden>
+      <div class="filters">
+        <input id="customer-search" type="search" placeholder="Search name, mobile or account no.">
+      </div>
+      <section id="customer-list"></section>
+    </div>
+
+    <div id="states-view" hidden>
+      <p class="muted">Only enabled states appear in the app. Workers and customers in a disabled state cannot sign in, register or book.</p>
+      <div class="filters">
+        <input id="state-search" type="search" placeholder="Search state">
+      </div>
+      <section id="state-list"></section>
+    </div>
   </main>
+
+  <dialog id="venue-dialog">
+    <form method="dialog">
+      <h2></h2>
+      <label>State <select name="state" required></select></label>
+      <label>District <select name="district" required></select></label>
+      <label>Venue name <input name="name" maxlength="120" required></label>
+      <label>Address <textarea name="address" maxlength="300" required></textarea></label>
+      <label>PIN code <input name="pinCode" maxlength="6" pattern="\d{6}" inputmode="numeric" required></label>
+      <label>Documents to bring <textarea name="documents" maxlength="500" required></textarea></label>
+      <div class="actions">
+        <button value="ok">Save venue</button>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="date-dialog">
+    <form method="dialog">
+      <h2>Give a new verification date</h2>
+      <p class="who"></p>
+      <label>New date <select name="date" required></select></label>
+      <p class="muted">A new time is allotted automatically and the worker is sent a confirmation.</p>
+      <div class="actions">
+        <button value="ok">Book and send</button>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="approve-dialog">
+    <form method="dialog">
+      <h2>Tick the works passed</h2>
+      <p class="who"></p>
+      <div class="works"></div>
+      <div class="actions">
+        <button value="ok">Approve ticked works</button>
+        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="slot-dialog">
     <form method="dialog">

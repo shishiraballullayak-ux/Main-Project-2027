@@ -11,6 +11,8 @@ String apiErrorMessage(AppLocalizations l10n, CustomerApiException error) {
     'invalid_firebase_token' ||
     'missing_firebase_token' => l10n.errorSessionExpired,
     'customer_suspended' => l10n.errorSuspended,
+    'account_on_hold' => l10n.accountOnHold,
+    'state_unavailable' => l10n.errorStateUnavailable,
     'invalid_email' => l10n.invalidEmail,
     'invalid_pin_code' => l10n.invalidPin,
     'invalid_profile_image' => l10n.photoTypeError,

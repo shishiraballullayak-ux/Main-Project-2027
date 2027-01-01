@@ -279,6 +279,14 @@ class AppLocalizationsTe extends AppLocalizations {
   String get errorSuspended => 'ఈ కస్టమర్ ఖాతా తాత్కాలికంగా నిలిపివేయబడింది.';
 
   @override
+  String get errorStateUnavailable =>
+      'AgriHire ఈ రాష్ట్రంలో ఇంకా అందుబాటులో లేదు.';
+
+  @override
+  String get accountOnHold =>
+      'మీ ఖాతా హోల్డ్‌లో ఉంది. మీరు చూడవచ్చు, కానీ మార్పులు చేయలేరు. AgriHire సహాయ బృందాన్ని సంప్రదించండి.';
+
+  @override
   String get errorInvalidDetails =>
       'కొన్ని వివరాలు సరిగా లేవు. సరిచూసి మళ్లీ ప్రయత్నించండి.';
 

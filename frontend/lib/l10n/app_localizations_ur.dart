@@ -280,6 +280,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get errorSuspended => 'یہ گاہک اکاؤنٹ معطل ہے۔';
 
   @override
+  String get errorStateUnavailable =>
+      'AgriHire ابھی اس ریاست میں دستیاب نہیں ہے۔';
+
+  @override
+  String get accountOnHold =>
+      'آپ کا اکاؤنٹ ہولڈ پر ہے۔ آپ دیکھ سکتے ہیں، مگر تبدیلی نہیں کر سکتے۔ AgriHire سپورٹ سے رابطہ کریں۔';
+
+  @override
   String get errorInvalidDetails =>
       'کچھ تفصیلات درست نہیں ہیں۔ انہیں جانچ کر دوبارہ کوشش کریں۔';
 

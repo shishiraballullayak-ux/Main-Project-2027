@@ -279,6 +279,13 @@ class AppLocalizationsGu extends AppLocalizations {
   String get errorSuspended => 'આ ગ્રાહક ખાતું સસ્પેન્ડ કરવામાં આવ્યું છે.';
 
   @override
+  String get errorStateUnavailable => 'AgriHire આ રાજ્યમાં હજી ઉપલબ્ધ નથી.';
+
+  @override
+  String get accountOnHold =>
+      'તમારું ખાતું હોલ્ડ પર છે. તમે જોઈ શકો છો, પણ ફેરફાર કરી શકતા નથી. AgriHire સપોર્ટનો સંપર્ક કરો.';
+
+  @override
   String get errorInvalidDetails =>
       'કેટલીક માહિતી સાચી નથી. તે તપાસો અને ફરી પ્રયાસ કરો.';
 

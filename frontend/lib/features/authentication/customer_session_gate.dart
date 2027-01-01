@@ -262,6 +262,8 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
       return _SessionRetryScreen(
         title: isSuspended
             ? 'Account temporarily unavailable'
+            : sessionError.code == 'state_unavailable'
+            ? 'Not available in your state'
             : 'Can’t load your account',
         message: isSuspended
             ? 'This customer account is suspended. Contact AgriHire support for help.'

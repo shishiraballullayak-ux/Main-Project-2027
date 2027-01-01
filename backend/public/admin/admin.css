@@ -57,7 +57,7 @@ article .actions { margin-top: 12px; }
 
 label { display: block; margin: 10px 0; font-weight: 600; }
 
-input, textarea {
+input, textarea, select {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -93,7 +93,11 @@ button:disabled { opacity: 0.5; cursor: wait; }
 .INITIATED { background: #e3edfb; color: #1c4f8f; }
 .PENDING { background: #fdf0d2; color: #815400; }
 .APPROVED { background: #dcf1df; color: #1d6b30; }
-.REJECTED { background: #fbe3e1; color: #9b231c; }
+.REJECTED, .suspended { background: #fbe3e1; color: #9b231c; }
+.held { background: #ece6f7; color: #4b2f85; }
+
+.works label { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.works input { width: auto; margin: 0; }
 
 .error { color: #b3261e; min-height: 1em; }
 

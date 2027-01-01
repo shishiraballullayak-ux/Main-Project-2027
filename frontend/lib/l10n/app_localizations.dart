@@ -612,6 +612,18 @@ abstract class AppLocalizations {
   /// **'This customer account is suspended.'**
   String get errorSuspended;
 
+  /// No description provided for @errorStateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'AgriHire is not available in this state yet.'**
+  String get errorStateUnavailable;
+
+  /// No description provided for @accountOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is on hold. You can view it but not make changes. Contact AgriHire support.'**
+  String get accountOnHold;
+
   /// No description provided for @errorInvalidDetails.
   ///
   /// In en, this message translates to:

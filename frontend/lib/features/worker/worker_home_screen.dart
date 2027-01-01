@@ -1,14 +1,19 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/app_language.dart';
 import '../../core/models/worker_application.dart';
 import '../../core/services/customer_api_client.dart';
 import '../authentication/customer_auth_service.dart';
+import '../customer/coming_soon_screen.dart';
+import '../customer/profile_avatar.dart';
+import '../customer/settings/info_screens.dart';
+import '../customer/settings/language_screen.dart';
+import 'worker_availability_screen.dart';
+import 'worker_profile_screen.dart';
 
 const _forestGreen = Color(0xFF245C35);
-const _background = Color(0xFFF7F9F4);
 
-/// Loads the signed-in worker's account; only approved workers get in.
 class WorkerHomeScreen extends StatefulWidget {
   const WorkerHomeScreen({required this.authService, super.key});
 
@@ -19,134 +24,249 @@ class WorkerHomeScreen extends StatefulWidget {
 }
 
 class _WorkerHomeScreenState extends State<WorkerHomeScreen> {
-  late Future<WorkerApplication> _worker =
-      widget.authService.createWorkerSession();
+  WorkerApplication? _worker;
+  String? _error;
+  bool _loading = true;
+  bool _settings = false;
 
-  void _retry() {
-    setState(() => _worker = widget.authService.createWorkerSession());
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  String _errorText(Object? error) {
-    if (error is CustomerApiException) return error.message;
-    if (error is FirebaseAuthException) {
-      return 'Your sign-in could not be refreshed. Please retry.';
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final worker = await widget.authService.createWorkerSession();
+      if (!mounted) return;
+      applyLanguage(worker.language);
+      setState(() => _worker = worker);
+    } on CustomerApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } on FirebaseAuthException {
+      if (mounted) {
+        setState(
+          () => _error = 'Your sign-in could not be refreshed. Please retry.',
+        );
+      }
+    } on FormatException {
+      if (mounted) {
+        setState(() => _error = 'Invalid server response. Please retry.');
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
-    return 'AgriHire returned an invalid response. Please retry.';
+  }
+
+  Future<void> _open(Widget page, {bool refresh = false}) async {
+    Navigator.of(context).pop();
+    await Navigator.of(context)
+        .push<dynamic>(MaterialPageRoute<dynamic>(builder: (_) => page));
+    if (refresh && mounted) await _load();
+  }
+
+  Future<void> _selectLanguage(String code) async {
+    final worker = await widget.authService.updateWorker('language', {
+      'language': code,
+    });
+    if (!mounted) return;
+    applyLanguage(worker.language);
+    setState(() => _worker = worker);
+  }
+
+  Future<void> _logout() async {
+    Navigator.of(context).pop();
+    await _signOut();
+  }
+
+  Future<void> _signOut() async {
+    try {
+      await widget.authService.signOut();
+    } on FirebaseAuthException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not sign out. Please retry.')),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final worker = _worker;
     return Scaffold(
-      backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('Worker account'),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            onPressed: widget.authService.signOut,
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: FutureBuilder<WorkerApplication>(
-          future: _worker,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(
-                child: CircularProgressIndicator(color: _forestGreen),
-              );
-            }
-            final worker = snapshot.data;
-            if (worker != null) return _WorkerProfile(worker);
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      _errorText(snapshot.error),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 18),
-                    FilledButton(
-                      onPressed: _retry,
-                      child: const Text('Retry'),
-                    ),
-                    TextButton(
-                      onPressed: widget.authService.signOut,
-                      child: const Text('Sign out'),
-                    ),
-                  ],
+      appBar: AppBar(title: const Text('Worker home')),
+      drawer: worker == null || _loading
+          ? null
+          : Drawer(
+              child: SafeArea(
+                child: ListView(
+                  children: _settings ? _settingsItems() : _menuItems(worker),
                 ),
               ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _WorkerProfile extends StatelessWidget {
-  const _WorkerProfile(this.worker);
-
-  final WorkerApplication worker;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              'Welcome, ${worker.name}',
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 14),
-            Card(
-              color: Colors.white,
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _error != null
+          ? Center(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _row(Icons.verified_rounded, 'Status', worker.status),
-                  _row(
-                    Icons.badge_outlined,
-                    'Worker application',
-                    worker.applicationNumber,
+                  Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(_error!, textAlign: TextAlign.center),
                   ),
-                  _row(Icons.phone_outlined, 'Mobile', worker.phoneNumber),
-                  if (worker.email.isNotEmpty)
-                    _row(Icons.email_outlined, 'Email', worker.email),
-                  _row(Icons.cake_outlined, 'Age', '${worker.age}'),
-                  _row(
-                    Icons.location_on_outlined,
-                    'District',
-                    '${worker.district}, ${worker.state}',
-                  ),
-                  _row(
-                    Icons.agriculture_outlined,
-                    'Work',
-                    worker.workTypes.join(', '),
+                  FilledButton(onPressed: _load, child: const Text('Retry')),
+                  TextButton(
+                    onPressed: _signOut,
+                    child: const Text('Sign out'),
                   ),
                 ],
               ),
+            )
+          : worker == null
+          ? const Center(child: Text('Unable to load your worker account.'))
+          : ListView(
+              padding: const EdgeInsets.all(24),
+              children: [
+                if (worker.onHold)
+                  const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.pause_circle_outline),
+                      title: Text('Your account is on hold'),
+                      subtitle: Text(
+                        'You can view it but not make changes. '
+                        'Contact AgriHire support.',
+                      ),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    ProfileAvatar(image: worker.profileImage, size: 64),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Welcome, ${worker.name}',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text('Worker ID: ${worker.applicationNumber}'),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.calendar_month_outlined,
+                      color: _forestGreen,
+                    ),
+                    title: const Text('Your availability'),
+                    subtitle: const Text(
+                      'Open the menu to select your available days.',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Work assignments and payments will appear here when booking is available.',
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
     );
   }
 
-  Widget _row(IconData icon, String label, String value) {
-    return ListTile(
-      leading: Icon(icon, color: _forestGreen),
-      title: Text(label),
-      subtitle: Text(value),
-    );
+  List<Widget> _menuItems(WorkerApplication worker) {
+    final l10n = context.l10n;
+    return [
+      ListTile(
+        leading: ProfileAvatar(image: worker.profileImage, size: 48),
+        title: Text(worker.name),
+        subtitle: Text(worker.applicationNumber),
+      ),
+      const Divider(),
+      ListTile(
+        leading: const Icon(Icons.person_outline),
+        title: Text(l10n.menuMyProfile),
+        onTap: () => _open(
+          WorkerProfileScreen(worker: worker, authService: widget.authService),
+          refresh: true,
+        ),
+      ),
+      ListTile(
+        leading: const Icon(Icons.calendar_month_outlined),
+        title: const Text('Set availability'),
+        onTap: () => _open(
+          WorkerAvailabilityScreen(
+            worker: worker,
+            authService: widget.authService,
+          ),
+          refresh: true,
+        ),
+      ),
+      for (final item in <(String, IconData)>[
+        ('Work', Icons.work_outline),
+        ('Work history', Icons.history),
+        ('Payment history', Icons.payments_outlined),
+        ('Notifications', Icons.notifications_outlined),
+      ])
+        ListTile(
+          leading: Icon(item.$2),
+          title: Text(item.$1),
+          onTap: () => _open(ComingSoonScreen(title: item.$1)),
+        ),
+      ListTile(
+        leading: const Icon(Icons.settings_outlined),
+        title: Text(l10n.menuSettings),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => setState(() => _settings = true),
+      ),
+      const Divider(),
+      ListTile(
+        leading: const Icon(Icons.logout),
+        title: Text(l10n.menuLogout),
+        onTap: _logout,
+      ),
+    ];
+  }
+
+  List<Widget> _settingsItems() {
+    final l10n = context.l10n;
+    return [
+      ListTile(
+        leading: const Icon(Icons.arrow_back),
+        title: Text(l10n.menuSettings),
+        onTap: () => setState(() => _settings = false),
+      ),
+      const Divider(),
+      ListTile(
+        leading: const Icon(Icons.translate),
+        title: Text(l10n.settingsLanguage),
+        onTap: () => _open(LanguageScreen(onLanguageSelected: _selectLanguage)),
+      ),
+      for (final item in <(String, IconData, Widget)>[
+        (l10n.settingsHelp, Icons.help_outline, const HelpSupportScreen()),
+        (l10n.settingsTerms, Icons.description_outlined, const TermsScreen()),
+        (
+          l10n.settingsPrivacy,
+          Icons.privacy_tip_outlined,
+          const PrivacyPolicyScreen(),
+        ),
+        (l10n.settingsAbout, Icons.info_outline, const AboutScreen()),
+      ])
+        ListTile(
+          leading: Icon(item.$2),
+          title: Text(item.$1),
+          onTap: () => _open(item.$3),
+        ),
+    ];
   }
 }

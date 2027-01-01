@@ -280,6 +280,14 @@ class AppLocalizationsOr extends AppLocalizations {
   String get errorSuspended => 'ଏହି ଗ୍ରାହକ ଆକାଉଣ୍ଟ ସ୍ଥଗିତ ରଖାଯାଇଛି।';
 
   @override
+  String get errorStateUnavailable =>
+      'AgriHire ଏହି ରାଜ୍ୟରେ ଏପର୍ଯ୍ୟନ୍ତ ଉପଲବ୍ଧ ନାହିଁ।';
+
+  @override
+  String get accountOnHold =>
+      'ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ହୋଲ୍ଡରେ ଅଛି। ଆପଣ ଦେଖିପାରିବେ, କିନ୍ତୁ ପରିବର୍ତ୍ତନ କରିପାରିବେ ନାହିଁ। AgriHire ସହାୟତା ସହ ଯୋଗାଯୋଗ କରନ୍ତୁ।';
+
+  @override
   String get errorInvalidDetails =>
       'କିଛି ବିବରଣୀ ଠିକ୍ ନାହିଁ। ସେଗୁଡ଼ିକ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।';
 
