@@ -1,14 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_theme.dart';
+import '../core/widgets/app_ui.dart';
 import '../features/authentication/customer_login_screen.dart';
 import 'role_auth_screens.dart';
-
-const _forestGreen = Color(0xFF245C35);
-const _secondaryGreen = Color(0xFF4C8C45);
-const _background = Color(0xFFF7F9F4);
-const _mainText = Color(0xFF18251B);
-const _secondaryText = Color(0xFF788579);
-const _logoAsset = 'assets/images/LOGO AGRIHIRE.jpeg';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -83,11 +78,37 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _background,
+      backgroundColor: AppColors.pageBackground,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final horizontalPadding = constraints.maxWidth >= 600 ? 32.0 : 20.0;
+            final isWide = constraints.maxWidth >= 680;
+            final horizontalPadding = isWide ? 32.0 : 20.0;
+            final customerCard = _enter(
+              _customerAnimation,
+              RoleSelectionCard(
+                key: const ValueKey('customer-role-card'),
+                label: 'HIRE WORKERS',
+                title: "I'm a Customer",
+                description: 'Find trusted workers for your agricultural needs.',
+                icon: Icons.phone_android_rounded,
+                accent: AppColors.forestGreen,
+                onTap: () => _openRole(const CustomerLoginScreen()),
+              ),
+            );
+            final workerCard = _enter(
+              _workerAnimation,
+              RoleSelectionCard(
+                key: const ValueKey('worker-role-card'),
+                label: 'FIND JOBS',
+                title: "I'm a Worker",
+                description:
+                    'Discover jobs, showcase your skills and earn money.',
+                icon: Icons.agriculture_rounded,
+                accent: AppColors.secondaryGreen,
+                onTap: () => _openRole(const WorkerAuthScreen()),
+              ),
+            );
             return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
@@ -97,20 +118,20 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
+                  constraints: BoxConstraints(maxWidth: isWide ? 740 : 520),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _enter(_brandAnimation, _buildBrandHeader()),
-                      const SizedBox(height: 24),
+                      _enter(_brandAnimation, const AppBrandHeader()),
+                      const SizedBox(height: 22),
                       _enter(_welcomeAnimation, _buildWelcome()),
-                      const SizedBox(height: 20),
-                      _enter(_heroAnimation, const _HeroIllustration()),
+                      const SizedBox(height: 14),
+                      _enter(_heroAnimation, const _MissionPill()),
                       const SizedBox(height: 24),
                       Text(
                         'How would you like to continue?',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: _mainText,
+                          color: AppColors.mainText,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.45,
                         ),
@@ -119,38 +140,29 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
                       const Text(
                         'Choose your role to get started.',
                         style: TextStyle(
-                          color: _secondaryText,
+                          color: AppColors.secondaryText,
                           fontSize: 14,
                           height: 1.45,
                         ),
                       ),
                       const SizedBox(height: 14),
-                      _enter(
-                        _customerAnimation,
-                        RoleSelectionCard(
-                          key: const ValueKey('customer-role-card'),
-                          label: 'HIRE WORKERS',
-                          title: "I'm a Customer",
-                          description: 'Find trusted workers for your agricultural needs.',
-                          icon: Icons.phone_android_rounded,
-                          accent: _forestGreen,
-                          onTap: () => _openRole(const CustomerLoginScreen()),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _enter(
-                        _workerAnimation,
-                        RoleSelectionCard(
-                          key: const ValueKey('worker-role-card'),
-                          label: 'FIND JOBS',
-                          title: "I'm a Worker",
-                          description: 'Discover jobs, showcase your skills and earn money.',
-                          icon: Icons.agriculture_rounded,
-                          accent: _secondaryGreen,
-                          onTap: () => _openRole(const WorkerAuthScreen()),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      if (isWide)
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(child: customerCard),
+                              const SizedBox(width: 14),
+                              Expanded(child: workerCard),
+                            ],
+                          ),
+                        )
+                      else ...[
+                        customerCard,
+                        const SizedBox(height: 12),
+                        workerCard,
+                      ],
+                      const SizedBox(height: 22),
                       const _TrustNote(),
                     ],
                   ),
@@ -176,71 +188,6 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
     );
   }
 
-  Widget _buildBrandHeader() {
-    return Row(
-      children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: _forestGreen.withValues(alpha: 0.08)),
-            boxShadow: [
-              BoxShadow(
-                color: _forestGreen.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Image.asset(
-            _logoAsset,
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-          ),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'AgriHire',
-                style: TextStyle(
-                  color: _forestGreen,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.55,
-                ),
-              ),
-              SizedBox(height: 2),
-              Text(
-                'AGRICULTURAL SERVICES',
-                style: TextStyle(
-                  color: _secondaryText,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.25,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEAF1DF),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: const Icon(Icons.eco_rounded, color: _forestGreen, size: 21),
-        ),
-      ],
-    );
-  }
-
   Widget _buildWelcome() {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +195,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
         Text(
           'Welcome to AgriHire',
           style: TextStyle(
-            color: _mainText,
+            color: AppColors.mainText,
             fontSize: 29,
             height: 1.12,
             fontWeight: FontWeight.w800,
@@ -258,79 +205,44 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen>
         SizedBox(height: 7),
         Text(
           'Growing opportunities, connecting people.',
-          style: TextStyle(color: _secondaryText, fontSize: 14, height: 1.45),
+          style: TextStyle(
+            color: AppColors.secondaryText,
+            fontSize: 14,
+            height: 1.45,
+          ),
         ),
       ],
     );
   }
 }
 
-class _HeroIllustration extends StatelessWidget {
-  const _HeroIllustration();
+class _MissionPill extends StatelessWidget {
+  const _MissionPill();
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 1.95,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          fit: StackFit.expand,
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: AppColors.tintGreen,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              _logoAsset,
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              filterQuality: FilterQuality.medium,
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0x0018251B),
-                    Color(0x0018251B),
-                    Color(0xB3245C35),
-                  ],
-                  stops: [0, 0.48, 1],
+            Icon(Icons.eco_rounded, color: AppColors.forestGreen, size: 16),
+            SizedBox(width: 7),
+            Flexible(
+              child: Text(
+                'Rooted in Indian agriculture',
+                style: TextStyle(
+                  color: AppColors.forestGreen,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
                 ),
-              ),
-            ),
-            Positioned(
-              left: 15,
-              right: 12,
-              bottom: 13,
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.eco_rounded,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Rooted in Indian agriculture',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.1,
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ),
           ],
@@ -389,10 +301,10 @@ class _RoleSelectionCardState extends State<RoleSelectionCard> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(21),
-              border: Border.all(color: const Color(0xFFE7ECE3)),
+              border: Border.all(color: AppColors.softBorder),
               boxShadow: [
                 BoxShadow(
-                  color: _forestGreen.withValues(alpha: 0.055),
+                  color: AppColors.forestGreen.withValues(alpha: 0.055),
                   blurRadius: 18,
                   offset: const Offset(0, 7),
                 ),
@@ -430,7 +342,7 @@ class _RoleSelectionCardState extends State<RoleSelectionCard> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: _mainText,
+                          color: AppColors.mainText,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.25,
@@ -442,7 +354,7 @@ class _RoleSelectionCardState extends State<RoleSelectionCard> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: _secondaryText,
+                          color: AppColors.secondaryText,
                           fontSize: 11.5,
                           height: 1.35,
                         ),
@@ -488,11 +400,15 @@ class _TrustNote extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
       children: [
-        Icon(Icons.lock_outline_rounded, color: _secondaryText, size: 14),
+        Icon(
+          Icons.lock_outline_rounded,
+          color: AppColors.secondaryText,
+          size: 14,
+        ),
         Text(
           'A better way to grow, together',
           style: TextStyle(
-            color: _secondaryText,
+            color: AppColors.secondaryText,
             fontSize: 11,
             fontWeight: FontWeight.w500,
           ),

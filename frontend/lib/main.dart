@@ -2,11 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/app_language.dart';
+import 'core/theme/app_theme.dart';
 import 'features/authentication/customer_session_gate.dart';
 import 'firebase_options.dart';
-
-const _forestGreen = Color(0xFF245C35);
-const _pageBackground = Color(0xFFF7F9F4);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,14 +35,7 @@ class AgriHireApp extends StatelessWidget {
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: appLocalizationsDelegates,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: _forestGreen,
-            surface: _pageBackground,
-          ),
-          scaffoldBackgroundColor: _pageBackground,
-          useMaterial3: true,
-        ),
+        theme: AppTheme.light,
         home: firebaseInitializationError == null
             ? const CustomerSessionGate()
             : _FirebaseConfigurationScreen(
@@ -74,14 +65,14 @@ class _FirebaseConfigurationScreen extends StatelessWidget {
                 children: [
                   const Icon(
                     Icons.cloud_off_rounded,
-                    color: _forestGreen,
+                    color: AppColors.forestGreen,
                     size: 48,
                   ),
                   const SizedBox(height: 18),
                   Text(
                     'Firebase setup required',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: _forestGreen,
+                      color: AppColors.forestGreen,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,

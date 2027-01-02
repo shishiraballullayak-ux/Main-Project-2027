@@ -11,12 +11,10 @@ import '../../core/models/customer_account.dart';
 import '../../core/models/profile_image.dart';
 import '../../core/services/customer_api_client.dart';
 import '../../core/services/indian_location_directory.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_ui.dart';
 import '../authentication/customer_auth_service.dart';
 import 'profile_avatar.dart';
-
-const _forestGreen = Color(0xFF245C35);
-const _secondaryText = Color(0xFF788579);
-const _pageBackground = Color(0xFFF7F9F4);
 
 /// First-time profile setup, and the "My profile" editor when [isEditing].
 class ProfileSetupScreen extends StatefulWidget {
@@ -411,7 +409,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       onTap: onTap,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: _forestGreen),
+        prefixIcon: Icon(icon, color: AppColors.forestGreen),
         suffixIcon: isLoading
             ? const Padding(
                 padding: EdgeInsets.all(14),
@@ -437,290 +435,287 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
     final selectedState = _selectedState;
 
     return Scaffold(
-      backgroundColor: _pageBackground,
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
-        backgroundColor: _pageBackground,
         title: Text(
           widget.isEditing ? l10n.myProfileTitle : l10n.personalDetails,
         ),
         automaticallyImplyLeading: widget.isEditing,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _AccountNumberHeader(
-                      accountNumber: widget.account.accountNumber,
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      widget.isEditing ? l10n.editHint : l10n.setupHint,
-                      style: const TextStyle(
-                        color: _secondaryText,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Center(
-                      child: Stack(
-                        children: [
-                          ProfileAvatar(image: _displayedImage, size: 104),
-                          Positioned(
-                            right: 0,
-                            bottom: 0,
-                            child: IconButton.filled(
-                              onPressed: _isSaving ? null : _pickProfilePhoto,
-                              tooltip: l10n.choosePhoto,
-                              style: IconButton.styleFrom(
-                                backgroundColor: _forestGreen,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(38, 38),
-                              ),
-                              icon: const Icon(
-                                Icons.camera_alt_rounded,
-                                size: 19,
-                              ),
+      body: ResponsivePageBody(
+        maxWidth: 620,
+        topPadding: 8,
+        bottomPadding: 30,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppIdCard(
+                label: l10n.accountNumberLabel,
+                idText: widget.account.accountNumber,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                widget.isEditing ? l10n.editHint : l10n.setupHint,
+                style: const TextStyle(
+                  color: AppColors.secondaryText,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 18),
+              AppSectionCard(
+                icon: Icons.person_outline_rounded,
+                title: l10n.personalDetails,
+                children: [
+                  Center(
+                    child: Stack(
+                      children: [
+                        ProfileAvatar(image: _displayedImage, size: 104),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: IconButton.filled(
+                            onPressed: _isSaving ? null : _pickProfilePhoto,
+                            tooltip: l10n.choosePhoto,
+                            style: IconButton.styleFrom(
+                              backgroundColor: AppColors.forestGreen,
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size(38, 38),
+                            ),
+                            icon: const Icon(
+                              Icons.camera_alt_rounded,
+                              size: 19,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 7),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    l10n.photoOptional,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (_displayedImage.isNotEmpty)
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: _isSaving ? null : _removePhoto,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: Text(l10n.removePhoto),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.errorRed,
+                        ),
+                      ),
+                    )
+                  else if (_removeSavedImage)
                     Text(
-                      l10n.photoOptional,
+                      l10n.photoWillBeDeleted,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: _secondaryText,
+                        color: AppColors.secondaryText,
                         fontSize: 12,
                       ),
                     ),
-                    if (_displayedImage.isNotEmpty)
-                      Center(
-                        child: TextButton.icon(
-                          onPressed: _isSaving ? null : _removePhoto,
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          label: Text(l10n.removePhoto),
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFFB3261E),
-                          ),
-                        ),
-                      )
-                    else if (_removeSavedImage)
-                      Text(
-                        l10n.photoWillBeDeleted,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: _secondaryText,
-                          fontSize: 12,
-                        ),
+                  const SizedBox(height: 16),
+                  _ProfileField(
+                    key: const ValueKey('name-field'),
+                    controller: _nameController,
+                    label: l10n.fullName,
+                    icon: Icons.person_outline_rounded,
+                    validator: (value) =>
+                        _requiredField(value, l10n.nameField, 100),
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  const SizedBox(height: 13),
+                  _ProfileField(
+                    controller: _emailController,
+                    label: l10n.emailOptional,
+                    icon: Icons.email_outlined,
+                    validator: _validateEmail,
+                    keyboardType: TextInputType.emailAddress,
+                  ),
+                  const SizedBox(height: 13),
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l10n.verifiedMobile,
+                      prefixIcon: const Icon(
+                        Icons.verified_user_outlined,
+                        color: AppColors.forestGreen,
                       ),
-                    const SizedBox(height: 20),
-                    _ProfileField(
-                      key: const ValueKey('name-field'),
-                      controller: _nameController,
-                      label: l10n.fullName,
-                      icon: Icons.person_outline_rounded,
-                      validator: (value) =>
-                          _requiredField(value, l10n.nameField, 100),
-                      textCapitalization: TextCapitalization.words,
-                    ),
-                    const SizedBox(height: 13),
-                    _ProfileField(
-                      controller: _emailController,
-                      label: l10n.emailOptional,
-                      icon: Icons.email_outlined,
-                      validator: _validateEmail,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: 13),
-                    InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: l10n.verifiedMobile,
-                        prefixIcon: const Icon(
-                          Icons.verified_user_outlined,
-                          color: _forestGreen,
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFFEAF1DF),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
+                      filled: true,
+                      fillColor: AppColors.softGreen,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
                       ),
-                      child: Text(
-                        verifiedPhone.isEmpty
-                            ? l10n.verifiedUnavailable
-                            : verifiedPhone,
-                        textDirection: verifiedPhone.isEmpty
-                            ? null
-                            : TextDirection.ltr,
-                        style: const TextStyle(
-                          color: Color(0xFF18251B),
-                          fontWeight: FontWeight.w600,
-                        ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
                       ),
                     ),
-                    const SizedBox(height: 13),
-                    _buildLocationSelector(
-                      label: l10n.stateLabel,
-                      keyPrefix: 'state',
-                      value: selectedState,
-                      text: selectedState == null
+                    child: Text(
+                      verifiedPhone.isEmpty
+                          ? l10n.verifiedUnavailable
+                          : verifiedPhone,
+                      textDirection: verifiedPhone.isEmpty
                           ? null
-                          : _stateLabel(selectedState),
-                      enabled: !_isLoadingStates && _states.isNotEmpty,
-                      isLoading: _isLoadingStates,
-                      validator: (_) => _selectedState == null
-                          ? l10n.requiredField(l10n.stateField)
-                          : null,
-                      onTap: _pickState,
-                    ),
-                    if (_stateLoadFailed) ...[
-                      const SizedBox(height: 6),
-                      _LocationDataError(
-                        message: l10n.locationLoadError,
-                        onRetry: _loadStates,
-                      ),
-                    ],
-                    const SizedBox(height: 13),
-                    _buildLocationSelector(
-                      label: l10n.districtLabel,
-                      keyPrefix: 'district',
-                      value: _selectedDistrict,
-                      enabled:
-                          _selectedState != null &&
-                          !_isLoadingDistricts &&
-                          _districts.isNotEmpty,
-                      isLoading: _isLoadingDistricts,
-                      icon: Icons.location_city_outlined,
-                      validator: (_) => _selectedDistrict == null
-                          ? l10n.requiredField(l10n.districtLabel)
-                          : null,
-                      onTap: _pickDistrict,
-                    ),
-                    if (_districtLoadFailed) ...[
-                      const SizedBox(height: 6),
-                      _LocationDataError(
-                        message: l10n.locationLoadError,
-                        onRetry: _selectedState == null
-                            ? null
-                            : () => _selectState(_selectedState!),
-                      ),
-                    ],
-                    const SizedBox(height: 13),
-                    _buildLocationSelector(
-                      label: l10n.localityLabel,
-                      keyPrefix: 'locality',
-                      value: location.isEmpty
-                          ? null
-                          : IndianLocationOption(
-                              code: location,
-                              name: location,
-                            ),
-                      enabled:
-                          _selectedDistrict != null && !_isLoadingLocalities,
-                      isLoading: _isLoadingLocalities,
-                      icon: Icons.place_outlined,
-                      validator: (_) => _requiredField(
-                        _locationController.text,
-                        l10n.localityLabel,
-                        150,
-                      ),
-                      onTap: _pickLocality,
-                    ),
-                    if (_localityLoadFailed) ...[
-                      const SizedBox(height: 6),
-                      _LocationDataError(
-                        message: l10n.locationLoadError,
-                        onRetry: _selectedDistrict == null
-                            ? null
-                            : () => _selectDistrict(
-                                _selectedDistrict!,
-                                restoreSavedLocation: true,
-                              ),
-                      ),
-                    ],
-                    const SizedBox(height: 5),
-                    Text(
-                      l10n.locationSource,
+                          : TextDirection.ltr,
                       style: const TextStyle(
-                        color: _secondaryText,
-                        fontSize: 11,
-                        height: 1.4,
+                        color: AppColors.mainText,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 13),
-                    _ProfileField(
-                      key: const ValueKey('address-line-field'),
-                      controller: _addressController,
-                      label: l10n.addressLabel,
-                      icon: Icons.home_outlined,
-                      validator: (value) =>
-                          _requiredField(value, l10n.addressField, 300),
-                      maxLines: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                    const SizedBox(height: 13),
-                    _ProfileField(
-                      key: const ValueKey('pin-code-field'),
-                      controller: _pinCodeController,
-                      label: l10n.pinCode,
-                      icon: Icons.markunread_mailbox_outlined,
-                      validator: _validatePinCode,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(6),
-                      ],
-                    ),
-                    if (_errorMessage != null) ...[
-                      const SizedBox(height: 14),
-                      _InlineError(message: _errorMessage!),
-                    ],
-                    const SizedBox(height: 22),
-                    SizedBox(
-                      height: 54,
-                      child: FilledButton(
-                        onPressed: _isSaving ? null : _saveProfile,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _forestGreen,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                width: 21,
-                                height: 21,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                widget.isEditing
-                                    ? l10n.save
-                                    : l10n.saveAndContinue,
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                      ),
+                  ),
+                ],
+              ),
+              AppSectionCard(
+                icon: Icons.location_on_outlined,
+                title: l10n.addressLabel,
+                children: [
+                  _buildLocationSelector(
+                    label: l10n.stateLabel,
+                    keyPrefix: 'state',
+                    value: selectedState,
+                    text: selectedState == null
+                        ? null
+                        : _stateLabel(selectedState),
+                    enabled: !_isLoadingStates && _states.isNotEmpty,
+                    isLoading: _isLoadingStates,
+                    validator: (_) => _selectedState == null
+                        ? l10n.requiredField(l10n.stateField)
+                        : null,
+                    onTap: _pickState,
+                  ),
+                  if (_stateLoadFailed) ...[
+                    const SizedBox(height: 6),
+                    _LocationDataError(
+                      message: l10n.locationLoadError,
+                      onRetry: _loadStates,
                     ),
                   ],
+                  const SizedBox(height: 13),
+                  _buildLocationSelector(
+                    label: l10n.districtLabel,
+                    keyPrefix: 'district',
+                    value: _selectedDistrict,
+                    enabled:
+                        _selectedState != null &&
+                        !_isLoadingDistricts &&
+                        _districts.isNotEmpty,
+                    isLoading: _isLoadingDistricts,
+                    icon: Icons.location_city_outlined,
+                    validator: (_) => _selectedDistrict == null
+                        ? l10n.requiredField(l10n.districtLabel)
+                        : null,
+                    onTap: _pickDistrict,
+                  ),
+                  if (_districtLoadFailed) ...[
+                    const SizedBox(height: 6),
+                    _LocationDataError(
+                      message: l10n.locationLoadError,
+                      onRetry: _selectedState == null
+                          ? null
+                          : () => _selectState(_selectedState!),
+                    ),
+                  ],
+                  const SizedBox(height: 13),
+                  _buildLocationSelector(
+                    label: l10n.localityLabel,
+                    keyPrefix: 'locality',
+                    value: location.isEmpty
+                        ? null
+                        : IndianLocationOption(
+                            code: location,
+                            name: location,
+                          ),
+                    enabled:
+                        _selectedDistrict != null && !_isLoadingLocalities,
+                    isLoading: _isLoadingLocalities,
+                    icon: Icons.place_outlined,
+                    validator: (_) => _requiredField(
+                      _locationController.text,
+                      l10n.localityLabel,
+                      150,
+                    ),
+                    onTap: _pickLocality,
+                  ),
+                  if (_localityLoadFailed) ...[
+                    const SizedBox(height: 6),
+                    _LocationDataError(
+                      message: l10n.locationLoadError,
+                      onRetry: _selectedDistrict == null
+                          ? null
+                          : () => _selectDistrict(
+                              _selectedDistrict!,
+                              restoreSavedLocation: true,
+                            ),
+                    ),
+                  ],
+                  const SizedBox(height: 5),
+                  Text(
+                    l10n.locationSource,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                      fontSize: 11,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 13),
+                  _ProfileField(
+                    key: const ValueKey('address-line-field'),
+                    controller: _addressController,
+                    label: l10n.addressLabel,
+                    icon: Icons.home_outlined,
+                    validator: (value) =>
+                        _requiredField(value, l10n.addressField, 300),
+                    maxLines: 3,
+                    textCapitalization: TextCapitalization.sentences,
+                  ),
+                  const SizedBox(height: 13),
+                  _ProfileField(
+                    key: const ValueKey('pin-code-field'),
+                    controller: _pinCodeController,
+                    label: l10n.pinCode,
+                    icon: Icons.markunread_mailbox_outlined,
+                    validator: _validatePinCode,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                  ),
+                ],
+              ),
+              if (_errorMessage != null) ...[
+                AppAlertBanner(message: _errorMessage!),
+                const SizedBox(height: 14),
+              ],
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 54,
+                child: FilledButton(
+                  onPressed: _isSaving ? null : _saveProfile,
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 21,
+                          height: 21,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          widget.isEditing ? l10n.save : l10n.saveAndContinue,
+                        ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -877,47 +872,6 @@ class _LocationDataError extends StatelessWidget {
   }
 }
 
-class _AccountNumberHeader extends StatelessWidget {
-  const _AccountNumberHeader({required this.accountNumber});
-
-  final String accountNumber;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      decoration: BoxDecoration(
-        color: _forestGreen,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        children: [
-          Text(
-            context.l10n.accountNumberLabel,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 5),
-          SelectableText(
-            accountNumber,
-            textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.65,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _ProfileField extends StatelessWidget {
   const _ProfileField({
     super.key,
@@ -952,32 +906,8 @@ class _ProfileField extends StatelessWidget {
       textCapitalization: textCapitalization,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: _forestGreen),
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFE4EAE0)),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFE4EAE0)),
-        ),
+        prefixIcon: Icon(icon, color: AppColors.forestGreen),
       ),
-    );
-  }
-}
-
-class _InlineError extends StatelessWidget {
-  const _InlineError({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      message,
-      style: const TextStyle(color: Color(0xFFB3261E), height: 1.4),
     );
   }
 }

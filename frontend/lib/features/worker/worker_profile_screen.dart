@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models/profile_image.dart';
 import '../../core/models/worker_application.dart';
 import '../../core/services/customer_api_client.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_ui.dart';
 import '../authentication/customer_auth_service.dart';
 import '../customer/profile_avatar.dart';
 import 'worker_apply_screen.dart';
@@ -154,137 +156,243 @@ class _WorkerProfileScreenState extends State<WorkerProfileScreen> {
     final locked = _saving || _worker.onHold;
     final request = _worker.workRequest;
     return Scaffold(
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(title: const Text('My profile')),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            if (_worker.onHold)
-              const Text(
-                'Your account is on hold, so changes are not allowed.',
-                style: TextStyle(color: Colors.red),
-              ),
-            Center(
-              child: ProfileAvatar(
-                image: _image ?? _worker.profileImage,
-                size: 80,
-              ),
-            ),
-            TextButton(
-              onPressed: locked ? null : _pickImage,
-              child: const Text('Change photo'),
-            ),
-            if ((_image ?? _worker.profileImage).isNotEmpty)
-              TextButton(
-                onPressed: locked ? null : () => setState(() => _image = ''),
-                child: const Text('Remove photo'),
-              ),
-            Text('Worker ID: ${_worker.applicationNumber}'),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Mobile number'),
-              subtitle: Text(_worker.phoneNumber),
-              trailing: TextButton(
-                onPressed: locked ? null : _changePhone,
-                child: const Text('Change'),
-              ),
-            ),
-            for (final field in <(String, String, int)>[
-              ('name', 'Name', 100),
-              ('email', 'Email (optional)', 254),
-              ('state', 'State', 100),
-              ('district', 'District', 100),
-              ('city', 'City', 150),
-              ('address', 'Address', 300),
-              ('pinCode', 'PIN code', 6),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: field.$1 == 'state'
-                    ? DropdownButtonFormField<String>(
-                        initialValue: _worker.state,
-                        decoration: const InputDecoration(
-                          labelText: 'State',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: [
-                          for (final state in {_worker.state, ..._states})
-                            DropdownMenuItem(value: state, child: Text(state)),
-                        ],
-                        onChanged: locked
-                            ? null
-                            : (state) => _fields['state']!.text = state!,
-                      )
-                    : TextFormField(
-                        controller: _fields[field.$1],
-                        enabled: !locked,
-                        maxLength: field.$3,
-                        keyboardType: field.$1 == 'pinCode'
-                            ? TextInputType.number
-                            : TextInputType.text,
-                        decoration: InputDecoration(
-                          labelText: field.$2,
-                          border: const OutlineInputBorder(),
-                        ),
-                        validator: (value) {
-                          final text = value?.trim() ?? '';
-                          if (field.$1 == 'email') {
-                            return text.isEmpty ||
-                                    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                                        .hasMatch(text)
-                                ? null
-                                : 'Enter a valid email address.';
-                          }
-                          if (field.$1 == 'pinCode') {
-                            return RegExp(r'^\d{6}$').hasMatch(text)
-                                ? null
-                                : 'Enter a six-digit PIN.';
-                          }
-                          return text.isEmpty
-                              ? 'This field is required.'
-                              : null;
-                        },
-                      ),
-              ),
-            const Text(
-              'Verified work',
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final work in _worker.workTypes)
-                  Chip(
-                    avatar: const Icon(Icons.verified_rounded),
-                    label: Text(work),
-                  ),
+      body: ResponsivePageBody(
+        maxWidth: 620,
+        child: Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_worker.onHold) ...[
+                const AppAlertBanner(
+                  message:
+                      'Your account is on hold, so changes are not allowed.',
+                  tone: AppAlertTone.warning,
+                ),
+                const SizedBox(height: 16),
               ],
-            ),
-            const SizedBox(height: 8),
-            if (request != null) ...[
-              Text(
-                'Waiting for verification: ${request.workTypes.join(', ')}',
-                textAlign: TextAlign.center,
+              AppIdCard(
+                label: 'WORKER ID',
+                idText: _worker.applicationNumber,
+                icon: Icons.badge_rounded,
               ),
-              BookingDetails(request),
-            ] else
-              OutlinedButton(
-                onPressed: locked ? null : _applyForWork,
-                child: const Text('Apply for other works'),
+              const SizedBox(height: 14),
+              Text('Worker ID: ${_worker.applicationNumber}'),
+              const SizedBox(height: 14),
+              AppSectionCard(
+                icon: Icons.person_outline_rounded,
+                title: 'Personal details',
+                children: [
+                  Center(
+                    child: ProfileAvatar(
+                      image: _image ?? _worker.profileImage,
+                      size: 88,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        onPressed: locked ? null : _pickImage,
+                        child: const Text('Change photo'),
+                      ),
+                      if ((_image ?? _worker.profileImage).isNotEmpty)
+                        TextButton(
+                          onPressed: locked
+                              ? null
+                              : () => setState(() => _image = ''),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.errorRed,
+                          ),
+                          child: const Text('Remove photo'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.softGreen,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.verified_user_outlined,
+                          color: AppColors.forestGreen,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Mobile number',
+                                style: TextStyle(
+                                  color: AppColors.secondaryText,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              Text(
+                                _worker.phoneNumber,
+                                textDirection: TextDirection.ltr,
+                                style: const TextStyle(
+                                  color: AppColors.mainText,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: locked ? null : _changePhone,
+                          child: const Text('Change'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildField(
+                    field: ('name', 'Name', 100),
+                    locked: locked,
+                  ),
+                  _buildField(
+                    field: ('email', 'Email (optional)', 254),
+                    locked: locked,
+                  ),
+                ],
               ),
-            if (_error != null)
-              Text(_error!, style: const TextStyle(color: Colors.red)),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: locked ? null : _save,
-              child: Text(_saving ? 'Saving...' : 'Save profile'),
-            ),
-          ],
+              AppSectionCard(
+                icon: Icons.location_on_outlined,
+                title: 'Location details',
+                children: [
+                  _buildField(
+                    field: ('state', 'State', 100),
+                    locked: locked,
+                  ),
+                  _buildField(
+                    field: ('district', 'District', 100),
+                    locked: locked,
+                  ),
+                  _buildField(
+                    field: ('city', 'City', 150),
+                    locked: locked,
+                  ),
+                  _buildField(
+                    field: ('address', 'Address', 300),
+                    locked: locked,
+                  ),
+                  _buildField(
+                    field: ('pinCode', 'PIN code', 6),
+                    locked: locked,
+                  ),
+                ],
+              ),
+              AppSectionCard(
+                icon: Icons.verified_outlined,
+                title: 'Verified work',
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final work in _worker.workTypes)
+                        Chip(
+                          backgroundColor: AppColors.tintGreen,
+                          side: const BorderSide(color: AppColors.border),
+                          avatar: const Icon(
+                            Icons.verified_rounded,
+                            color: AppColors.forestGreen,
+                            size: 18,
+                          ),
+                          label: Text(work),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (request != null) ...[
+                    Text(
+                      'Waiting for verification: ${request.workTypes.join(', ')}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.mainText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    BookingDetails(request),
+                  ] else
+                    OutlinedButton(
+                      onPressed: locked ? null : _applyForWork,
+                      child: const Text('Apply for other works'),
+                    ),
+                ],
+              ),
+              if (_error != null) ...[
+                AppAlertBanner(message: _error!),
+                const SizedBox(height: 14),
+              ],
+              FilledButton(
+                onPressed: locked ? null : _save,
+                child: Text(_saving ? 'Saving...' : 'Save profile'),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildField({
+    required (String, String, int) field,
+    required bool locked,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: field.$1 == 'state'
+          ? DropdownButtonFormField<String>(
+              initialValue: _worker.state,
+              decoration: const InputDecoration(labelText: 'State'),
+              items: [
+                for (final state in {_worker.state, ..._states})
+                  DropdownMenuItem(value: state, child: Text(state)),
+              ],
+              onChanged: locked
+                  ? null
+                  : (state) => _fields['state']!.text = state!,
+            )
+          : TextFormField(
+              controller: _fields[field.$1],
+              enabled: !locked,
+              maxLength: field.$3,
+              keyboardType: field.$1 == 'pinCode'
+                  ? TextInputType.number
+                  : TextInputType.text,
+              decoration: InputDecoration(labelText: field.$2),
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (field.$1 == 'email') {
+                  return text.isEmpty ||
+                          RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(text)
+                      ? null
+                      : 'Enter a valid email address.';
+                }
+                if (field.$1 == 'pinCode') {
+                  return RegExp(r'^\d{6}$').hasMatch(text)
+                      ? null
+                      : 'Enter a six-digit PIN.';
+                }
+                return text.isEmpty ? 'This field is required.' : null;
+              },
+            ),
     );
   }
 }
@@ -422,59 +530,70 @@ class _WorkerPhoneScreenState extends State<_WorkerPhoneScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(title: const Text('Change mobile number')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          const Text('Verify your new number. You will use it to sign in.'),
-          TextField(
-            controller: _phone,
-            enabled: !_busy && !_verified && _verificationId == null,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'New mobile number',
-              prefixText: '+91 ',
-            ),
-          ),
-          if (_verificationId != null && !_verified)
+      body: ResponsivePageBody(
+        maxWidth: 480,
+        child: AppSectionCard(
+          icon: Icons.phone_android_rounded,
+          title: 'Verify new number',
+          subtitle: 'Verify your new number. You will use it to sign in.',
+          children: [
             TextField(
-              controller: _code,
-              enabled: !_busy,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Verification code'),
+              controller: _phone,
+              enabled: !_busy && !_verified && _verificationId == null,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'New mobile number',
+                prefixText: '+91 ',
+              ),
             ),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red)),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy
-                ? null
-                : _verified
-                ? _sync
-                : _verificationId == null
-                ? _send
-                : _confirm,
-            child: Text(
-              _busy
-                  ? 'Please wait...'
-                  : _verified
-                  ? 'Retry sync'
-                  : _verificationId == null
-                  ? 'Send OTP'
-                  : 'Verify',
-            ),
-          ),
-          if (_verificationId != null && !_verified)
-            TextButton(
+            if (_verificationId != null && !_verified) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _code,
+                enabled: !_busy,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Verification code',
+                ),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              AppAlertBanner(message: _error!),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
               onPressed: _busy
                   ? null
-                  : () => setState(() {
-                      _verificationId = null;
-                      _error = null;
-                    }),
-              child: const Text('Change number or resend'),
+                  : _verified
+                  ? _sync
+                  : _verificationId == null
+                  ? _send
+                  : _confirm,
+              child: Text(
+                _busy
+                    ? 'Please wait...'
+                    : _verified
+                    ? 'Retry sync'
+                    : _verificationId == null
+                    ? 'Send OTP'
+                    : 'Verify',
+              ),
             ),
-        ],
+            if (_verificationId != null && !_verified)
+              TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _verificationId = null;
+                        _error = null;
+                      }),
+                child: const Text('Change number or resend'),
+              ),
+          ],
+        ),
       ),
     );
   }
