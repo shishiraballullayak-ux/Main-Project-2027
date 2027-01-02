@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'package:agri_hire/core/l10n/app_language.dart';
 import 'package:agri_hire/features/authentication/customer_login_screen.dart';
@@ -9,12 +12,152 @@ import 'package:agri_hire/screens/role_auth_screens.dart';
 import 'package:agri_hire/screens/role_selection_screen.dart';
 import 'package:agri_hire/screens/splash_screen.dart';
 
-void main() {
-  testWidgets('shows the Agri Hire splash logo', (WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(home: SplashScreen(onFinished: () {})));
+class _FakeVideoPlatform extends VideoPlayerPlatform {
+  _FakeVideoPlatform({this.fails = false});
 
-    expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+  final bool fails;
+  Duration position = Duration.zero;
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) async {
+    if (fails) throw StateError('no video');
+    return 1;
+  }
+
+  @override
+  Stream<VideoEvent> videoEventsFor(int playerId) => Stream.value(
+    VideoEvent(
+      eventType: VideoEventType.initialized,
+      duration: const Duration(seconds: 10),
+      size: const Size(848, 478),
+    ),
+  );
+
+  @override
+  Widget buildViewWithOptions(VideoViewOptions options) =>
+      const SizedBox.expand();
+
+  @override
+  Future<Duration> getPosition(int playerId) async => position;
+
+  @override
+  Future<void> play(int playerId) async {}
+
+  @override
+  Future<void> pause(int playerId) async {}
+
+  @override
+  Future<void> seekTo(int playerId, Duration position) async {}
+
+  @override
+  Future<void> setLooping(int playerId, bool looping) async {}
+
+  @override
+  Future<void> setVolume(int playerId, double volume) async {}
+
+  @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {}
+
+  @override
+  Future<void> setPreventsDisplaySleepDuringVideoPlayback(
+    int playerId,
+    bool prevents,
+  ) async {}
+
+  @override
+  Future<void> dispose(int playerId) async {}
+}
+
+double _logoOpacity(WidgetTester tester) => tester
+    .widget<FadeTransition>(
+      find
+          .ancestor(
+            of: find.byKey(const ValueKey('splash-logo')),
+            matching: find.byType(FadeTransition),
+          )
+          .first,
+    )
+    .opacity
+    .value;
+
+void main() {
+  testWidgets('splash plays the video alone, then reveals and holds the logo', (
+    WidgetTester tester,
+  ) async {
+    final platform = _FakeVideoPlatform();
+    VideoPlayerPlatform.instance = platform;
+    var finished = false;
+    await tester.pumpWidget(
+      MaterialApp(home: SplashScreen(onFinished: () => finished = true)),
+    );
+    await tester.pump();
+
+    for (var second = 1; second < 7; second++) {
+      platform.position = Duration(seconds: second);
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(_logoOpacity(tester), 0);
+
+    platform.position = const Duration(seconds: 7);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_logoOpacity(tester), 1);
+    expect(finished, isFalse);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(finished, isTrue);
+  });
+
+  for (final (name, fails) in [('stalls', false), ('cannot load', true)]) {
+    testWidgets('splash falls back to the logo when the video $name', (
+      WidgetTester tester,
+    ) async {
+      VideoPlayerPlatform.instance = _FakeVideoPlatform(fails: fails);
+      var finished = false;
+      await tester.pumpWidget(
+        MaterialApp(home: SplashScreen(onFinished: () => finished = true)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(_logoOpacity(tester), 1);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(finished, isTrue);
+    });
+  }
+
+  testWidgets('splash can be skipped', (WidgetTester tester) async {
+    VideoPlayerPlatform.instance = _FakeVideoPlatform();
+    var finished = 0;
+    await tester.pumpWidget(
+      MaterialApp(home: SplashScreen(onFinished: () => finished++)),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Skip'));
+    await tester.pump(const Duration(seconds: 15));
+
+    expect(finished, 1);
+  });
+
+  testWidgets('splash is skipped when animations are disabled', (
+    WidgetTester tester,
+  ) async {
+    var finished = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: SplashScreen(onFinished: () => finished = true),
+        ),
+      ),
+    );
+
+    expect(finished, isTrue);
   });
 
   testWidgets('new customers can continue from Get Started', (

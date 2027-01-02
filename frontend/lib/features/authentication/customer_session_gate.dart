@@ -244,9 +244,11 @@ class _CustomerSessionGateState extends State<CustomerSessionGate> {
 
     final user = _user;
     if (user == null) {
-      return _showIntro
-          ? SplashScreen(onFinished: _finishIntro)
-          : const RoleSelectionScreen();
+      return SplashTransition(
+        showSplash: _showIntro,
+        onFinished: _finishIntro,
+        child: const RoleSelectionScreen(),
+      );
     }
     if (_isLoadingSession) return const _SessionLoadingScreen();
     if (_isWorker) {
