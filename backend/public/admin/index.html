@@ -3,133 +3,317 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8f5">
   <title>AgriHire Admin</title>
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <form id="login" class="card" hidden>
-    <h1>AgriHire Admin</h1>
-    <label>Email <input name="email" type="email" autocomplete="username" required></label>
-    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <form id="login" class="login-card" hidden>
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M20 4c-7.5 0-13 3.8-13 10a6 6 0 0 0 6 6c6.2 0 7-8.5 7-16Z"/><path d="M4 21c2.5-5 6-8 11-11"/></svg>
+    </div>
+    <p class="eyebrow">AGRIHIRE ADMIN</p>
+    <h1>Welcome back</h1>
+    <p class="login-copy">Sign in to manage your workforce operations.</p>
+    <label>Email
+      <input name="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+    </label>
     <p class="error" role="alert"></p>
     <button type="submit">Sign in</button>
+    <p class="login-footnote">AgriHire workforce management</p>
   </form>
 
-  <main id="dashboard" hidden>
-    <header>
-      <h1>AgriHire Admin</h1>
-      <button id="refresh" class="secondary">Refresh</button>
-      <button id="logout" class="secondary">Sign out</button>
-    </header>
-    <nav id="sections"></nav>
-    <p id="notice" class="error" role="alert"></p>
-
-    <div id="applications-view">
-      <nav id="tabs"></nav>
-      <div class="filters">
-        <input id="search" type="search" placeholder="Search name, mobile, application no. or district">
-        <label>Verification date <input id="date" type="date"></label>
+  <main id="dashboard" class="app-shell" hidden>
+    <div id="sidebar-scrim" class="sidebar-scrim"></div>
+    <aside id="sidebar" class="sidebar">
+      <a class="brand" href="#" aria-label="AgriHire Admin overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M20 4c-7.5 0-13 3.8-13 10a6 6 0 0 0 6 6c6.2 0 7-8.5 7-16Z"/><path d="M4 21c2.5-5 6-8 11-11"/></svg>
+        </span>
+        <span class="brand-copy"><strong>AgriHire</strong><small>ADMIN CONSOLE</small></span>
+      </a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav id="sections" class="side-nav" aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-section="Overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-section="Applications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8l4 4v12H4V4h4Z"/><path d="M14 4v5h5M8 13h8M8 17h8"/></svg>
+          <span>Applications</span>
+          <span id="pending-nav-count" class="nav-count" hidden></span>
+        </button>
+        <button type="button" class="nav-item" data-section="Venues">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"/></svg>
+          <span>Venues</span>
+        </button>
+        <button type="button" class="nav-item" data-section="Customers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>
+          <span>Customers</span>
+        </button>
+        <button type="button" class="nav-item" data-section="States">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 8.5 4 15 6l6-2v13.5L15 20l-6-2-6 2V6.5Z"/><path d="M9 4v14M15 6v14"/></svg>
+          <span>States</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-admin">
+          <span class="avatar">A</span>
+          <span><strong>Administrator</strong><small>Admin access</small></span>
+        </div>
+        <button id="logout" type="button" class="nav-item signout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+          <span>Sign out</span>
+        </button>
       </div>
-      <section id="list"></section>
-    </div>
+    </aside>
 
-    <div id="venues-view" hidden>
-      <p class="muted">Each district can have 3 venues. Booking is closed in a district until it has at least one.</p>
-      <button id="add-venue">Add venue</button>
-      <section id="venue-list"></section>
-    </div>
+    <div class="workspace">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="icon-button sidebar-toggle" type="button" aria-label="Toggle navigation" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="topbar-heading">
+          <div class="breadcrumb"><span>AgriHire</span><span class="breadcrumb-separator">/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-description" class="topbar-description">Your workforce operations at a glance.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh" type="button" class="button secondary refresh-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+            <span>Refresh</span>
+          </button>
+          <div class="topbar-admin"><span class="avatar">A</span><span class="topbar-admin-name">Administrator</span></div>
+        </div>
+      </header>
 
-    <div id="customers-view" hidden>
-      <div class="filters">
-        <input id="customer-search" type="search" placeholder="Search name, mobile or account no.">
+      <div class="page-content">
+        <p id="notice" class="notice" role="alert" hidden></p>
+        <section id="loading-indicator" class="loading-panel" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading your workspace data…</span>
+          <div class="loading-skeletons" aria-hidden="true"><i></i><i></i><i></i></div>
+        </section>
+
+        <section id="overview-view" class="view">
+          <div class="view-intro">
+            <div>
+              <p class="eyebrow">WORKFORCE SNAPSHOT</p>
+              <h2>Dashboard overview</h2>
+              <p class="muted">A live summary of your AgriHire operations.</p>
+            </div>
+            <button type="button" class="button" data-go="Applications">Review applications</button>
+          </div>
+          <section id="stats-grid" class="stats-grid" aria-label="Platform statistics"></section>
+          <div class="overview-grid">
+            <section class="panel recent-panel">
+              <div class="panel-heading">
+                <div><h2>Recent applications</h2><p class="muted">Latest worker submissions</p></div>
+                <button type="button" class="text-button" data-go="Applications">View all <span aria-hidden="true">→</span></button>
+              </div>
+              <div id="recent-applications"></div>
+            </section>
+            <section class="panel snapshot-panel">
+              <div class="panel-heading"><div><h2>Operations snapshot</h2><p class="muted">Current service availability</p></div></div>
+              <div id="operations-snapshot"></div>
+              <div class="rule-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <p>Disabled states are unavailable for registration, sign-in, and booking.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="applications-view" class="view" hidden>
+          <div class="view-intro compact">
+            <div><h2>Worker applications</h2><p class="muted">Review submissions, schedule verification, and manage worker accounts.</p></div>
+          </div>
+          <nav id="tabs" class="status-tabs" aria-label="Filter applications by status"></nav>
+          <div class="filters">
+            <label class="search-control">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="search" type="search" placeholder="Search name, mobile, application, district or work" aria-label="Search applications">
+            </label>
+            <label class="date-control">Verification date <input id="date" type="date" aria-label="Filter by verification date"></label>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Worker</th><th>Mobile</th><th>Location</th><th>Work categories</th><th>Status</th><th>Verification</th><th><span class="sr-only">Details</span></th></tr></thead>
+              <tbody id="application-table-body"></tbody>
+            </table>
+          </div>
+          <section id="list" class="mobile-record-list" aria-label="Worker applications"></section>
+        </section>
+
+        <section id="venues-view" class="view" hidden>
+          <div class="view-intro compact">
+            <div><h2>Venue management</h2><p class="muted">Manage verification locations and the documents workers need to bring.</p></div>
+            <button id="add-venue" type="button" class="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add venue
+            </button>
+          </div>
+          <div class="policy-banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Each district can have up to <strong>3 venues</strong>. Booking is closed in a district until it has at least one venue.</span>
+          </div>
+          <div class="filters">
+            <label class="search-control">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="venue-search" type="search" placeholder="Search venue, address or PIN code" aria-label="Search venues">
+            </label>
+            <label class="filter-control">District <select id="venue-district-filter" aria-label="Filter venues by district"><option value="">All districts</option></select></label>
+          </div>
+          <section id="venue-list" class="record-grid" aria-label="Venues"></section>
+        </section>
+
+        <section id="customers-view" class="view" hidden>
+          <div class="view-intro compact">
+            <div><h2>Customer management</h2><p class="muted">Review customer accounts and access status.</p></div>
+          </div>
+          <div class="filters">
+            <label class="search-control">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="customer-search" type="search" placeholder="Search name, mobile or account number" aria-label="Search customers">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Customer</th><th>Account number</th><th>Mobile</th><th>District</th><th>Account status</th><th><span class="sr-only">Profile</span></th></tr></thead>
+              <tbody id="customer-table-body"></tbody>
+            </table>
+          </div>
+          <section id="customer-list" class="mobile-record-list" aria-label="Customers"></section>
+        </section>
+
+        <section id="states-view" class="view" hidden>
+          <div class="view-intro compact">
+            <div><h2>State access</h2><p class="muted">Control where workers and customers can use AgriHire.</p></div>
+          </div>
+          <div class="policy-banner">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Only enabled states appear in the app. Accounts in disabled states cannot sign in, register, or book.</span>
+          </div>
+          <div class="filters">
+            <label class="search-control">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="state-search" type="search" placeholder="Search states" aria-label="Search states">
+            </label>
+          </div>
+          <section id="state-list" class="record-grid state-grid" aria-label="States"></section>
+        </section>
       </div>
-      <section id="customer-list"></section>
-    </div>
-
-    <div id="states-view" hidden>
-      <p class="muted">Only enabled states appear in the app. Workers and customers in a disabled state cannot sign in, register or book.</p>
-      <div class="filters">
-        <input id="state-search" type="search" placeholder="Search state">
-      </div>
-      <section id="state-list"></section>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>
   </main>
 
-  <dialog id="venue-dialog">
+  <dialog id="application-detail-dialog" class="detail-dialog">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">WORKER PROFILE</p><h2 id="application-detail-title">Application details</h2></div>
+      <button type="button" class="icon-button dialog-close" aria-label="Close details">×</button>
+    </div>
+    <div id="application-detail-content"></div>
+  </dialog>
+
+  <dialog id="customer-detail-dialog" class="detail-dialog">
+    <div class="dialog-heading">
+      <div><p class="eyebrow">CUSTOMER PROFILE</p><h2 id="customer-detail-title">Customer details</h2></div>
+      <button type="button" class="icon-button dialog-close" aria-label="Close details">×</button>
+    </div>
+    <div id="customer-detail-content"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
     <form method="dialog">
-      <h2></h2>
+      <span class="confirm-icon" aria-hidden="true">!</span>
+      <h2 id="confirm-title">Confirm action</h2>
+      <p id="confirm-message" class="muted"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
+        <button id="confirm-submit" value="confirm" class="button danger">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="venue-dialog" class="form-dialog">
+    <form method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">VENUE DETAILS</p><h2></h2></div><button type="button" class="icon-button dialog-close" aria-label="Close form">×</button></div>
       <label>State <select name="state" required></select></label>
       <label>District <select name="district" required></select></label>
-      <label>Venue name <input name="name" maxlength="120" required></label>
-      <label>Address <textarea name="address" maxlength="300" required></textarea></label>
-      <label>PIN code <input name="pinCode" maxlength="6" pattern="\d{6}" inputmode="numeric" required></label>
-      <label>Documents to bring <textarea name="documents" maxlength="500" required></textarea></label>
-      <div class="actions">
-        <button value="ok">Save venue</button>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <label>Venue name <input name="name" maxlength="120" placeholder="Enter venue name" required></label>
+      <label>Full address <textarea name="address" maxlength="300" placeholder="Street, landmark and area" required></textarea></label>
+      <label>PIN code <input name="pinCode" maxlength="6" pattern="\d{6}" inputmode="numeric" placeholder="6-digit PIN code" required></label>
+      <label>Documents to bring <textarea name="documents" maxlength="500" placeholder="List the documents workers should bring" required></textarea></label>
+      <div class="dialog-actions">
+        <button value="ok" class="button">Save venue</button>
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="date-dialog">
+  <dialog id="date-dialog" class="form-dialog">
     <form method="dialog">
-      <h2>Give a new verification date</h2>
-      <p class="who"></p>
-      <label>New date <select name="date" required></select></label>
-      <p class="muted">A new time is allotted automatically and the worker is sent a confirmation.</p>
-      <div class="actions">
-        <button value="ok">Book and send</button>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <div class="dialog-heading"><div><p class="eyebrow">RESCHEDULE</p><h2>Choose a new verification date</h2></div><button type="button" class="icon-button dialog-close" aria-label="Close form">×</button></div>
+      <p class="who muted"></p>
+      <label>Available date <select name="date" required></select></label>
+      <p class="field-help">A new time is allotted automatically and the worker is sent a confirmation.</p>
+      <div class="dialog-actions">
+        <button value="ok" class="button">Book and send</button>
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="approve-dialog">
+  <dialog id="approve-dialog" class="form-dialog">
     <form method="dialog">
-      <h2>Tick the works passed</h2>
-      <p class="who"></p>
+      <div class="dialog-heading"><div><p class="eyebrow">VERIFICATION</p><h2>Approve completed work</h2></div><button type="button" class="icon-button dialog-close" aria-label="Close form">×</button></div>
+      <p class="who muted"></p>
+      <p class="field-help">Select the work categories that passed verification.</p>
       <div class="works"></div>
-      <div class="actions">
-        <button value="ok">Approve ticked works</button>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <div class="dialog-actions">
+        <button value="ok" class="button">Approve selected work</button>
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="slot-dialog">
+  <dialog id="slot-dialog" class="form-dialog">
     <form method="dialog">
-      <h2>Slot allocation message</h2>
-      <p class="who"></p>
-      <label>Venue <textarea name="venue" maxlength="300" required></textarea></label>
+      <div class="dialog-heading"><div><p class="eyebrow">APPOINTMENT</p><h2>Confirm verification slot</h2></div><button type="button" class="icon-button dialog-close" aria-label="Close form">×</button></div>
+      <p class="who muted"></p>
+      <label>Venue <textarea name="venue" maxlength="300" placeholder="Verification venue" required></textarea></label>
       <label>Time <input name="time" maxlength="100" placeholder="10:00 AM" required></label>
-      <label>Documents to bring <textarea name="documents" maxlength="500" required></textarea></label>
-      <div class="actions">
-        <button value="ok">Send slot message</button>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <label>Documents to bring <textarea name="documents" maxlength="500" placeholder="Documents the worker should bring" required></textarea></label>
+      <div class="dialog-actions">
+        <button value="ok" class="button">Send confirmation</button>
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="reject-dialog">
+  <dialog id="reject-dialog" class="form-dialog">
     <form method="dialog">
-      <h2>Reject application</h2>
-      <p class="who"></p>
-      <label>Reason (sent to the worker) <textarea name="reason" maxlength="300" required></textarea></label>
-      <div class="actions">
-        <button value="ok" class="danger">Reject</button>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
+      <div class="dialog-heading"><div><p class="eyebrow">APPLICATION DECISION</p><h2>Reject application</h2></div><button type="button" class="icon-button dialog-close" aria-label="Close form">×</button></div>
+      <p class="who muted"></p>
+      <label>Reason (sent to the worker) <textarea name="reason" maxlength="300" placeholder="Explain why this application is being rejected" required></textarea></label>
+      <div class="dialog-actions">
+        <button value="ok" class="button danger">Reject application</button>
+        <button value="cancel" class="button secondary" formnovalidate>Cancel</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="message-dialog">
+  <dialog id="message-dialog" class="form-dialog">
     <form method="dialog">
-      <h2>Message to worker</h2>
-      <p class="hint"></p>
+      <div class="dialog-heading"><div><p class="eyebrow">LATEST MESSAGE</p><h2>Worker message</h2></div><button type="button" class="icon-button dialog-close" aria-label="Close message">×</button></div>
+      <p class="hint muted"></p>
       <pre></pre>
-      <div class="actions">
+      <div class="dialog-actions">
         <span class="send-links actions"></span>
-        <button value="cancel" class="secondary">Close</button>
+        <button value="cancel" class="button secondary">Close</button>
       </div>
     </form>
   </dialog>
