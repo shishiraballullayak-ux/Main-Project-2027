@@ -46,6 +46,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transition: grid-template-columns 160ms ease;
 }
 
+.sidebar-scrim { display: none; }
+
 .sidebar {
   position: sticky;
   z-index: 20;
