@@ -306,64 +306,91 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!_moreWork) ..._personalFields(),
-                _selector(
-                  label: 'State',
-                  value: _state?.name,
-                  onTap: _pickState,
-                ),
-                _selector(
-                  label: 'District',
-                  value: _district?.name,
-                  onTap: _state == null ? null : _pickDistrict,
-                ),
-                _field(
-                  key: 'pin',
-                  controller: _pinCode,
-                  label: 'PIN code (to find the nearest venue)',
-                  maxLength: 6,
-                  keyboardType: TextInputType.number,
-                  digitsOnly: true,
-                  validator: (value) => RegExp(r'^\d{6}$').hasMatch(value!)
-                      ? null
-                      : 'Enter a six-digit PIN.',
-                ),
-                _heading('Work you can do (select one or more)'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                _introCard(),
+                if (!_moreWork)
+                  _sectionCard(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Personal information',
+                    subtitle: 'Tell us how to reach you and verify your age.',
+                    children: _personalFields(),
+                  ),
+                _sectionCard(
+                  icon: Icons.location_on_outlined,
+                  title: 'Location details',
+                  subtitle: 'Choose where you would like to work.',
                   children: [
-                    for (final type in options.workTypes)
-                      if (!(widget.worker?.workTypes.contains(type) ?? false))
-                        FilterChip(
-                          label: Text(type),
-                          selected: _workTypes.contains(type),
-                          onSelected: (selected) {
-                            setState(() {
-                              selected
-                                  ? _workTypes.add(type)
-                                  : _workTypes.remove(type);
-                            });
-                            _loadSlots();
-                          },
-                        ),
+                    _selector(
+                      label: 'State',
+                      value: _state?.name,
+                      onTap: _pickState,
+                    ),
+                    _selector(
+                      label: 'District',
+                      value: _district?.name,
+                      onTap: _state == null ? null : _pickDistrict,
+                    ),
+                    _field(
+                      key: 'pin',
+                      controller: _pinCode,
+                      label: 'PIN code (to find the nearest venue)',
+                      maxLength: 6,
+                      keyboardType: TextInputType.number,
+                      digitsOnly: true,
+                      validator: (value) => RegExp(r'^\d{6}$').hasMatch(value!)
+                          ? null
+                          : 'Enter a six-digit PIN.',
+                    ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                _heading('Verification date'),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: Text(
-                    'Each work takes 20 minutes. Your venue and time are '
-                    'allotted automatically.',
-                  ),
+                _sectionCard(
+                  icon: Icons.handyman_outlined,
+                  title: 'Work preferences',
+                  subtitle: 'Select all the work you can do.',
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final type in options.workTypes)
+                          if (!(widget.worker?.workTypes.contains(type) ??
+                              false))
+                            FilterChip(
+                              label: Text(type),
+                              selected: _workTypes.contains(type),
+                              onSelected: (selected) {
+                                setState(() {
+                                  selected
+                                      ? _workTypes.add(type)
+                                      : _workTypes.remove(type);
+                                });
+                                _loadSlots();
+                              },
+                            ),
+                      ],
+                    ),
+                  ],
                 ),
-                _dates(),
+                _sectionCard(
+                  icon: Icons.calendar_month_outlined,
+                  title: 'Choose a verification date',
+                  subtitle:
+                      'Your venue and appointment time are assigned '
+                      'automatically.',
+                  children: [_dates()],
+                ),
                 if (_errorMessage != null) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    _errorMessage!,
-                    style: const TextStyle(color: _errorRed),
+                  Container(
+                    margin: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1EF),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFF4C7C2)),
+                    ),
+                    child: Text(
+                      _errorMessage!,
+                      style: const TextStyle(color: _errorRed),
+                    ),
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -382,6 +409,107 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _introCard() {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF2E9),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.eco_outlined, color: _forestGreen),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _moreWork ? 'Add more work to your profile' : 'Join AgriHire',
+                  style: const TextStyle(
+                    color: _mainText,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  _moreWork
+                      ? 'Choose another skill and a convenient verification date.'
+                      : 'Share a few details to get started. It only takes a moment.',
+                  style: const TextStyle(color: Color(0xFF536357), height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Widget> children,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE3E9DF)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A18251B),
+            blurRadius: 16,
+            offset: Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: _forestGreen, size: 21),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: _mainText,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Padding(
+            padding: const EdgeInsets.only(left: 30, bottom: 14),
+            child: Text(
+              subtitle,
+              style: const TextStyle(color: Color(0xFF667267), height: 1.35),
+            ),
+          ),
+          ...children,
+        ],
       ),
     );
   }
@@ -438,7 +566,9 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
 
   Widget _dates() {
     if (_district == null || _workTypes.isEmpty) {
-      return const Text('Select your district and work to see open dates.');
+      return _dateHint(
+        'Select your district and work to see available appointments.',
+      );
     }
     if (_slotError != null) {
       return Row(
@@ -449,40 +579,127 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
       );
     }
     final slots = _slots;
-    if (slots == null) return const Center(child: CircularProgressIndicator());
-    if (slots.venueCount == 0) {
-      return const Text(
-        'Verification booking is not open in this district yet.',
-        style: TextStyle(color: _errorRed),
+    if (slots == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    if (slots.venueCount == 0) {
+      return _dateHint(
+        'Verification booking is not open in this district yet.',
+        color: _errorRed,
+      );
+    }
+    final availableCount = slots.dates.where((date) => date.available).length;
+    if (slots.dates.isEmpty) {
+      return _dateHint('No open dates at the moment. Please check again soon.');
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final option in slots.dates)
-          ChoiceChip(
-            key: ValueKey('date-${option.date}'),
-            label: Text(
-              '${_formatDate(context, option.date)}'
-              '${option.available ? '' : ' · Unavailable'}',
+        Row(
+          children: [
+            const Icon(
+              Icons.event_available_outlined,
+              size: 17,
+              color: _forestGreen,
             ),
-            selected: _date == option.date,
-            onSelected: option.available
-                ? (_) => setState(() => _date = option.date)
-                : null,
-          ),
+            const SizedBox(width: 7),
+            Text(
+              '$availableCount ${availableCount == 1 ? 'date' : 'dates'} available',
+              style: const TextStyle(
+                color: _forestGreen,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 9,
+          runSpacing: 9,
+          children: [
+            for (final option in slots.dates)
+              _dateChoice(option.date, option.available),
+          ],
+        ),
       ],
     );
   }
 
-  Widget _heading(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Text(
-        text,
-        style: const TextStyle(color: _mainText, fontWeight: FontWeight.w700),
+  Widget _dateChoice(String value, bool available) {
+    final date = DateTime.parse(value);
+    final selected = _date == value;
+    final localizations = MaterialLocalizations.of(context);
+    return SizedBox(
+      width: 96,
+      child: ChoiceChip(
+        key: ValueKey('date-$value'),
+        selected: selected,
+        onSelected: available ? (_) => setState(() => _date = value) : null,
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 5),
+        label: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              localizations.narrowWeekdays[date.weekday % 7],
+              style: TextStyle(
+                color: available ? _forestGreen : const Color(0xFF8A918A),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${date.day}',
+              style: TextStyle(
+                color: available ? _mainText : const Color(0xFF8A918A),
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Text(
+              localizations.formatMonthYear(date),
+              style: TextStyle(
+                color: available ? _mainText : const Color(0xFF8A918A),
+                fontSize: 10,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              available ? 'Open' : 'Full',
+              style: TextStyle(
+                color: available
+                    ? (selected ? _forestGreen : const Color(0xFF667267))
+                    : const Color(0xFF8A918A),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+        selectedColor: const Color(0xFFE5F1E5),
+        backgroundColor: Colors.white,
+        disabledColor: const Color(0xFFF4F5F2),
+        side: BorderSide(
+          color: selected ? _forestGreen : const Color(0xFFDCE4D9),
+          width: selected ? 1.5 : 1,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
+    );
+  }
+
+  Widget _dateHint(String text, {Color color = const Color(0xFF667267)}) {
+    return Container(
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F9F6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(text, style: TextStyle(color: color, height: 1.4)),
     );
   }
 
@@ -511,9 +728,31 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
         decoration: InputDecoration(
           labelText: label,
           prefixText: prefix,
+          prefixIcon: Icon(switch (key) {
+            'name' => Icons.person_outline_rounded,
+            'phone' => Icons.phone_outlined,
+            'email' => Icons.mail_outline_rounded,
+            'age' => Icons.cake_outlined,
+            _ => Icons.location_on_outlined,
+          }),
           filled: true,
           fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 16,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFDCE4D9)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFDCE4D9)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: _forestGreen, width: 1.5),
+          ),
         ),
       ),
     );
@@ -536,8 +775,20 @@ class _WorkerApplyScreenState extends State<WorkerApplyScreen> {
             enabled: onTap != null,
             filled: true,
             fillColor: Colors.white,
+            prefixIcon: const Icon(Icons.place_outlined),
             suffixIcon: const Icon(Icons.arrow_drop_down_rounded),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFDCE4D9)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: Color(0xFFDCE4D9)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(color: _forestGreen, width: 1.5),
+            ),
           ),
           child: value == null ? null : Text(value),
         ),
